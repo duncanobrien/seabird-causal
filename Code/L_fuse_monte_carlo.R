@@ -2,11 +2,11 @@
 ## Preamble
 ############################################################################
 
-require(ggplot2)
-require(tidyr)
-require(dplyr)
-require(patchwork)
-require(foreach)
+library(ggplot2)
+library(tidyr)
+library(dplyr)
+library(patchwork)
+library(foreach)
 
 source("Code/utilities/construct_mc.R")
 source("Code/utilities/fuse_posteriors.R")
