@@ -122,7 +122,7 @@ sst_weights <- lapply(sst_info, `[[`, "weights") |> #extract each lag weight
       "Mass (g)",
       "Breeding\nsuccess (%)",
       "Survival\nrate (%)",
-      "Count (%)"
+      "Population\nsize (%)"
     )
   )) |>
   dplyr::mutate(species = factor(
@@ -150,7 +150,7 @@ sst_marg <- lapply(sst_info, `[[`, "marginal_effect") |> #extract each lag's mar
       "Mass (g)",
       "Breeding\nsuccess (%)",
       "Survival\nrate (%)",
-      "Count (%)"
+      "Population\nsize (%)"
     )
   )) |>
   dplyr::mutate(species = factor(
@@ -448,7 +448,7 @@ fish_weights <- lapply(fish_info, `[[`, "weights") |>
       "Mass (g)",
       "Breeding\nsuccess (%)",
       "Survival\nrate (%)",
-      "Count (%)"
+      "Population\nsize (%)"
     )
   )) |>
   dplyr::mutate(species = factor(
@@ -476,7 +476,7 @@ fish_marg <- lapply(fish_info, `[[`, "marginal_effect") |>
       "Mass (g)",
       "Breeding\nsuccess (%)",
       "Survival\nrate (%)",
-      "Count (%)"
+      "Population\nsize (%)"
     )
   )) |>
   dplyr::mutate(species = factor(
@@ -779,7 +779,7 @@ storm_weights <- lapply(storm_info, `[[`, "weights") |>
       "Mass (g)",
       "Breeding\nsuccess (%)",
       "Survival\nrate (%)",
-      "Count (%)"
+      "Population\nsize (%)"
     )
   )) |>
   dplyr::mutate(species = factor(
@@ -807,7 +807,7 @@ storm_marg <- lapply(storm_info, `[[`, "marginal_effect") |>
       "Mass (g)",
       "Breeding\nsuccess (%)",
       "Survival\nrate (%)",
-      "Count (%)"
+      "Population\nsize (%)"
     )
   )) |>
   dplyr::mutate(species = factor(

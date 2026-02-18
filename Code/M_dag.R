@@ -13,14 +13,14 @@ digraph causal {
 
 	  # Nodes
 	  node [shape = plaintext]
-	  A [label = 'Abundance' fontcolor = '#C00000']
+	  A [label = 'Population size' fontcolor = '#C00000']
 
-	  B [label = 'Behaviour' fontcolor = '#0070C0']
-	  Bpl1 [label = <Behaviour<SUB>t+1</SUB>> fontcolor = '#0070C0']
+	  B [label = 'Foraging\neffort' fontcolor = '#0070C0']
+	  Bpl1 [label = <Foraging effort<SUB>t+1</SUB>> fontcolor = '#0070C0']
 
-	  Mneg1 [label = <Morphology<SUB>t-1</SUB>> fontcolor = '#196B24']
-	  Mpl1 [label = <Morphology<SUB>t+1</SUB>> fontcolor = '#196B24']
-	  M [label = 'Morphology' fontcolor = '#196B24']
+	  Mneg1 [label = <Mass<SUB>t-1</SUB>> fontcolor = '#196B24']
+	  Mpl1 [label = <Mass<SUB>t+1</SUB>> fontcolor = '#196B24']
+	  M [label = 'Mass' fontcolor = '#196B24']
 
 	  BS [label = 'Breeding\nsuccess' fontcolor = '#FFC000']
 	  S [label = 'Survival' fontcolor = '#FF0000']
@@ -146,14 +146,14 @@ digraph causal {
 
 	  # Nodes
 	  node [shape = plaintext]
-	  A [label = 'Abundance' fontcolor = '#C00000' shape=oval]
+	  A [label = 'Population size' fontcolor = '#C00000' shape=oval]
 
-	  B [label = 'Behaviour' fontcolor = '#EDEDED']
-	  Bpl1 [label = <Behaviour<SUB>t+1</SUB>> fontcolor = '#EDEDED']
+	  B [label = 'Foraging\neffort' fontcolor = '#EDEDED']
+	  Bpl1 [label = <Foraging effort<SUB>t+1</SUB>> fontcolor = '#EDEDED']
 
-	  Mneg1 [label = <Morphology<SUB>t-1</SUB>> fontcolor = '#EDEDED']
-	  Mpl1 [label = <Morphology<SUB>t+1</SUB>> fontcolor = '#EDEDED']
-	  M [label = 'Morphology' fontcolor = '#EDEDED' shape=oval color = '#EDEDED']
+	  Mneg1 [label = <Mass<SUB>t-1</SUB>> fontcolor = '#EDEDED']
+	  Mpl1 [label = <Mass<SUB>t+1</SUB>> fontcolor = '#EDEDED']
+	  M [label = 'Mass' fontcolor = '#EDEDED' shape=oval color = '#EDEDED']
 
 	  BS [label = 'Breeding\nsuccess' fontcolor = '#FFC000' shape=oval]
 	  S [label = 'Survival' fontcolor = '#EDEDED' shape=oval color = '#EDEDED']
@@ -279,14 +279,14 @@ digraph causal {
 
 	  # Nodes
 	  node [shape = plaintext]
-	  A [label = 'Abundance' fontcolor = '#EDEDED' shape=oval color = '#EDEDED']
+	  A [label = 'Population size' fontcolor = '#EDEDED' shape=oval color = '#EDEDED']
 
-	  B [label = 'Behaviour' fontcolor = '#EDEDED']
-	  Bpl1 [label = <Behaviour<SUB>t+1</SUB>> fontcolor = '#EDEDED']
+	  B [label = 'Foraging\neffort' fontcolor = '#EDEDED']
+	  Bpl1 [label = <Foraging effort<SUB>t+1</SUB>> fontcolor = '#EDEDED']
 
-	  Mneg1 [label = <Morphology<SUB>t-1</SUB>> fontcolor = '#EDEDED']
-	  Mpl1 [label = <Morphology<SUB>t+1</SUB>> fontcolor = '#EDEDED']
-	  M [label = 'Morphology' fontcolor = '#196B24' shape=oval]
+	  Mneg1 [label = <Mass<SUB>t-1</SUB>> fontcolor = '#EDEDED']
+	  Mpl1 [label = <Mass<SUB>t+1</SUB>> fontcolor = '#EDEDED']
+	  M [label = 'Mass' fontcolor = '#196B24' shape=oval]
 
 	  BS [label = 'Breeding\nsuccess' fontcolor = '#EDEDED' shape=oval color = '#EDEDED']
 	  S [label = 'Survival' fontcolor = '#FF0000' shape=oval]
@@ -412,14 +412,14 @@ digraph causal {
 
 	  # Nodes
 	  node [shape = plaintext]
-	  A [label = 'Abundance' fontcolor = '#EDEDED']
+	  A [label = 'Population size' fontcolor = '#EDEDED']
 
-	  B [label = 'Behaviour' fontcolor = '#0070C0' shape=oval]
-	  Bpl1 [label = <Behaviour<SUB>t+1</SUB>> fontcolor = '#EDEDED']
+	  B [label = 'Foraging\neffort' fontcolor = '#0070C0' shape=oval]
+	  Bpl1 [label = <Foraging effort<SUB>t+1</SUB>> fontcolor = '#EDEDED']
 
-	  Mneg1 [label = <Morphology<SUB>t-1</SUB>> fontcolor = '#EDEDED']
-	  Mpl1 [label = <Morphology<SUB>t+1</SUB>> fontcolor = '#EDEDED']
-	  M [label = 'Morphology' fontcolor = '#EDEDED']
+	  Mneg1 [label = <Mass<SUB>t-1</SUB>> fontcolor = '#EDEDED']
+	  Mpl1 [label = <Mass<SUB>t+1</SUB>> fontcolor = '#EDEDED']
+	  M [label = 'Mass' fontcolor = '#EDEDED']
 
 	  BS [label = 'Breeding\nsuccess' fontcolor = '#EDEDED']
 	  S [label = 'Survival' fontcolor = '#EDEDED']
@@ -545,14 +545,14 @@ digraph causal {
 
 	  # Nodes
 	  node [shape = plaintext]
-	  A [label = 'Abundance' fontcolor = '#C00000' shape=oval]
+	  A [label = 'Population size' fontcolor = '#C00000' shape=oval]
 
-	  B [label = 'Behaviour' fontcolor = '#0070C0' shape=oval]
-	  Bpl1 [label = <Behaviour<SUB>t+1</SUB>> fontcolor = '#EDEDED']
+	  B [label = 'Foraging\neffort' fontcolor = '#0070C0' shape=oval]
+	  Bpl1 [label = <Foraging effort<SUB>t+1</SUB>> fontcolor = '#EDEDED']
 
-	  Mneg1 [label = <Morphology<SUB>t-1</SUB>> fontcolor = '#EDEDED']
-	  Mpl1 [label = <Morphology<SUB>t+1</SUB>> fontcolor = '#EDEDED']
-	  M [label = 'Morphology' fontcolor = '#196B24' shape=oval]
+	  Mneg1 [label = <Mass<SUB>t-1</SUB>> fontcolor = '#EDEDED']
+	  Mpl1 [label = <Mass<SUB>t+1</SUB>> fontcolor = '#EDEDED']
+	  M [label = 'Mass' fontcolor = '#196B24' shape=oval]
 
 	  BS [label = 'Breeding\nsuccess' fontcolor = '#FFC000' shape=oval]
 	  S [label = 'Survival' fontcolor = '#FF0000' shape=oval]
@@ -678,14 +678,14 @@ digraph causal {
 
 	  # Nodes
 	  node [shape = plaintext]
-	  A [label = 'Abundance' fontcolor = '#C00000' shape=oval]
+	  A [label = 'Population size' fontcolor = '#C00000' shape=oval]
 
-	  B [label = 'Behaviour' fontcolor = '#EDEDED']
-	  Bpl1 [label = <Behaviour<SUB>t+1</SUB>> fontcolor = '#EDEDED']
+	  B [label = 'Foraging\neffort' fontcolor = '#EDEDED']
+	  Bpl1 [label = <Foraging effort<SUB>t+1</SUB>> fontcolor = '#EDEDED']
 
-	  Mneg1 [label = <Morphology<SUB>t-1</SUB>> fontcolor = '#EDEDED']
-	  Mpl1 [label = <Morphology<SUB>t+1</SUB>> fontcolor = '#EDEDED']
-	  M [label = 'Morphology' fontcolor = '#EDEDED']
+	  Mneg1 [label = <Mass<SUB>t-1</SUB>> fontcolor = '#EDEDED']
+	  Mpl1 [label = <Mass<SUB>t+1</SUB>> fontcolor = '#EDEDED']
+	  M [label = 'Mass' fontcolor = '#EDEDED']
 
 	  BS [label = 'Breeding\nsuccess' fontcolor = '#EDEDED']
 	  S [label = 'Survival' fontcolor = '#FF0000' shape=oval]

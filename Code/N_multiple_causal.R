@@ -137,6 +137,11 @@ dag_data <- pbmcapply::pbmclapply(seq_along(timeline_data), function(timeline) {
         ~ dplyr::lag(.x, n = 6),
         .names = "{.col}_lag6"
       ),
+      dplyr::across(
+        c(behaviour:abundance, mean_sst:std_catch),
+        ~ dplyr::lag(.x, n = 7),
+        .names = "{.col}_lag7"
+      ),
       .by = c(pop_id, mc_sim)
     )
 }, mc.cores = 3) |>
@@ -149,7 +154,7 @@ dag_data <- pbmcapply::pbmclapply(seq_along(timeline_data), function(timeline) {
 #### SST influence abundance ####
 ##########################################################################################
 
-abun_sst_atpu <- lapply(0:5, function(l) {
+abun_sst_atpu <- lapply(0:6, function(l) {
 
   mod_data <- dag_data |>
     subset(species == "AtPu") |>
@@ -157,13 +162,13 @@ abun_sst_atpu <- lapply(0:5, function(l) {
       year,
       abundance,
       mean_sst_br,
-      paste0("mean_sst_br_lag", 1:5),
+      paste0("mean_sst_br_lag", 1:6),
       mean_airtemp_br,
-      paste0("mean_airtemp_br_lag", 1:5),
+      paste0("mean_airtemp_br_lag", 1:6),
       total_precipitation,
-      paste0("total_precipitation_lag", 1:5),
+      paste0("total_precipitation_lag", 1:6),
       mean_wind_br,
-      paste0("mean_wind_br_lag", 1:5),
+      paste0("mean_wind_br_lag", 1:6),
       pop_id,
       pop_id_year,
       mc_sim,
@@ -358,7 +363,7 @@ abun_sst_atpu <- lapply(0:5, function(l) {
 
 saveRDS(abun_sst_atpu,file = "Results/models/abun_sst_atpu.RDS")
 
-abun_sst_blki <- lapply(0:3, function(l){
+abun_sst_blki <- lapply(0:4, function(l){
 
   mod_data <- dag_data |>
     subset(species == "BlKi") |>
@@ -366,13 +371,13 @@ abun_sst_blki <- lapply(0:3, function(l){
       year,
       abundance,
       mean_sst_br,
-      paste0("mean_sst_br_lag", 1:3),
+      paste0("mean_sst_br_lag", 1:4),
       mean_airtemp_br,
-      paste0("mean_airtemp_br_lag", 1:3),
+      paste0("mean_airtemp_br_lag", 1:4),
       total_precipitation,
-      paste0("total_precipitation_lag", 1:3),
+      paste0("total_precipitation_lag", 1:4),
       mean_wind_br,
-      paste0("mean_wind_br_lag", 1:3),
+      paste0("mean_wind_br_lag", 1:4),
       pop_id,
       pop_id_year,
       mc_sim,
@@ -574,18 +579,18 @@ saveRDS(abun_sst_blki,file = "Results/models/abun_sst_blki.RDS")
 #### Storm influence abundance ####
 ##########################################################################################
 
-abun_storm_atpu <- lapply(0:5, function(l){
+abun_storm_atpu <- lapply(0:6, function(l){
 
   mod_data <- dag_data |>
     subset(species == "AtPu") |>
     dplyr::select(year,
                   abundance,
                   tot_duration,
-                  paste0("tot_duration_lag", 1:5),
+                  paste0("tot_duration_lag", 1:6),
                   mean_sst_nbr,
-                  paste0("mean_sst_nbr_lag", 1:5),
+                  paste0("mean_sst_nbr_lag", 1:6),
                   mean_airtemp_nbr,
-                  paste0("mean_airtemp_nbr_lag", 1:5),
+                  paste0("mean_airtemp_nbr_lag", 1:6),
                   pop_id,
                   pop_id_year,
                   mc_sim,
@@ -724,18 +729,18 @@ abun_storm_atpu <- lapply(0:5, function(l){
 
 saveRDS(abun_storm_atpu,file = "Results/models/abun_storm_atpu.RDS")
 
-abun_storm_blki <- lapply(0:3,function(l){
+abun_storm_blki <- lapply(0:4,function(l){
 
   mod_data <- dag_data |>
     subset(species == "BlKi") |>
     dplyr::select(year,
                   abundance,
                   tot_duration,
-                  paste0("tot_duration_lag", 1:3),
+                  paste0("tot_duration_lag", 1:4),
                   mean_sst_nbr,
-                  paste0("mean_sst_nbr_lag", 1:3),
+                  paste0("mean_sst_nbr_lag", 1:4),
                   mean_airtemp_nbr,
-                  paste0("mean_airtemp_nbr_lag", 1:3),
+                  paste0("mean_airtemp_nbr_lag", 1:4),
                   pop_id,
                   pop_id_year,
                   mc_sim,
@@ -876,14 +881,14 @@ saveRDS(abun_storm_blki,file = "Results/models/abun_storm_blki.RDS")
 #### Fishing influence abundance ####
 ##########################################################################################
 
-abun_fish_atpu <- lapply(0:5, function(l){
+abun_fish_atpu <- lapply(0:6, function(l){
 
   mod_data <- dag_data |>
     subset(species == "AtPu") |>
     dplyr::select(year,
                   abundance,
                   std_catch,
-                  paste0("std_catch_lag", 1:5),
+                  paste0("std_catch_lag", 1:6),
                   pop_id,
                   pop_id_year,
                   mc_sim,
@@ -1014,14 +1019,14 @@ abun_fish_atpu <- lapply(0:5, function(l){
 
 saveRDS(abun_fish_atpu,file = "Results/models/abun_fish_atpu.RDS")
 
-abun_fish_blki <- lapply(0:3,function(l){
+abun_fish_blki <- lapply(0:4,function(l){
 
   mod_data <- dag_data |>
     subset(species == "BlKi") |>
     dplyr::select(year,
                   abundance,
                   std_catch,
-                  paste0("std_catch_lag", 1:3),
+                  paste0("std_catch_lag", 1:4),
                   pop_id,
                   pop_id_year,
                   mc_sim,
@@ -1156,16 +1161,16 @@ saveRDS(abun_fish_blki,file = "Results/models/abun_fish_blki.RDS")
 #### SST influence survival ####
 ##########################################################################################
 
-surv_sst_atpu <- lapply(1:6, function(l){
+surv_sst_atpu <- lapply(1:7, function(l){
 
   mod_data <- dag_data |>
     subset(species == "AtPu") |>
     dplyr::select(year,
                   mc_sim,
                   survival,
-                  paste0("mean_airtemp_br_lag", 1:6),
-                  paste0("mean_sst_br_lag", 1:6),
-                  paste0("mean_wind_br_lag", 1:6),
+                  paste0("mean_airtemp_br_lag", 1:7),
+                  paste0("mean_sst_br_lag", 1:7),
+                  paste0("mean_wind_br_lag", 1:7),
                   pop_id,
                   pop_id_year,
                   mc_sim,
@@ -1286,7 +1291,7 @@ surv_sst_atpu <- lapply(1:6, function(l){
 
 saveRDS(surv_sst_atpu,file = "Results/models/surv_sst_atpu.RDS")
 
-surv_sst_blki <- lapply(1:4,function(l){
+surv_sst_blki <- lapply(1:5,function(l){
 
   mod_data <- dag_data |>
     subset(species == "BlKi") |>
@@ -1294,11 +1299,11 @@ surv_sst_blki <- lapply(1:4,function(l){
                   mc_sim,
                   survival,
                   mean_airtemp_br,
-                  paste0("mean_airtemp_br_lag", 1:3),
+                  paste0("mean_airtemp_br_lag", 1:5),
                   mean_sst_br,
-                  paste0("mean_sst_br_lag", 1:3),
+                  paste0("mean_sst_br_lag", 1:5),
                   mean_wind_br,
-                  paste0("mean_wind_br_lag", 1:3),
+                  paste0("mean_wind_br_lag", 1:5),
                   pop_id,
                   pop_id_year,
                   mc_sim,
@@ -1435,15 +1440,15 @@ saveRDS(surv_sst_blki,file = "Results/models/surv_sst_blki.RDS")
 #### Storm influence survival ####
 ##########################################################################################
 
-surv_storm_atpu <- lapply(1:6, function(l){
+surv_storm_atpu <- lapply(1:7, function(l){
 
   mod_data <- dag_data |>
     subset(species == "AtPu") |>
     dplyr::select(year,
                   survival,
-                  paste0("tot_duration_lag", 1:6),
-                  paste0("mean_sst_nbr_lag", 1:6),
-                  paste0("mean_airtemp_nbr_lag", 1:6),
+                  paste0("tot_duration_lag", 1:7),
+                  paste0("mean_sst_nbr_lag", 1:7),
+                  paste0("mean_airtemp_nbr_lag", 1:7),
                   pop_id,
                   pop_id_year,
                   mc_sim,
@@ -1566,14 +1571,14 @@ surv_storm_atpu <- lapply(1:6, function(l){
 
 saveRDS(surv_storm_atpu,file = "Results/models/surv_storm_atpu.RDS")
 
-surv_storm_blki <- lapply(1:4, function(l){
+surv_storm_blki <- lapply(1:5, function(l){
 
   mod_data <- dag_data |>
     subset(species == "BlKi") |>
     dplyr::select(year,
                   survival,
-                  paste0("tot_duration_lag", 1:4),
-                  paste0("mean_sst_nbr_lag", 1:4),
+                  paste0("tot_duration_lag", 1:5),
+                  paste0("mean_sst_nbr_lag", 1:5),
                   pop_id,
                   pop_id_year,
                   mc_sim,
@@ -1698,14 +1703,14 @@ saveRDS(surv_storm_blki,file = "Results/models/surv_storm_blki.RDS")
 #### Fishing influence survival ####
 ##########################################################################################
 
-surv_fish_atpu <- lapply(1:6, function(l){
+surv_fish_atpu <- lapply(1:7, function(l){
 
   mod_data <- dag_data |>
     subset(species == "AtPu") |>
     dplyr::select(year,
                   mc_sim,
                   survival,
-                  paste0("std_catch_lag", 1:6),
+                  paste0("std_catch_lag", 1:7),
                   pop_id,
                   pop_id_year,
                   mc_sim,
@@ -1821,14 +1826,14 @@ surv_fish_atpu <- lapply(1:6, function(l){
 
 saveRDS(surv_fish_atpu,file = "Results/models/surv_fish_atpu.RDS")
 
-surv_fish_blki <- lapply(1:4, function(l){
+surv_fish_blki <- lapply(1:5, function(l){
 
   mod_data <- dag_data |>
     subset(species == "BlKi") |>
     dplyr::select(year,
                   mc_sim,
                   survival,
-                  paste0("std_catch_lag", 1:4),
+                  paste0("std_catch_lag", 1:5),
                   pop_id,
                   pop_id_year,
                   mc_sim,
@@ -1949,20 +1954,20 @@ saveRDS(surv_fish_blki,file = "Results/models/surv_fish_blki.RDS")
 #### SST influence breeding success ####
 ##########################################################################################
 
-bs_sst_atpu <- lapply(0:5, function(l){
+bs_sst_atpu <- lapply(0:6, function(l){
 
   mod_data <- dag_data |>
     subset(species == "AtPu") |>
     dplyr::select(year,
                   breeding_success,
                   mean_airtemp_br,
-                  paste0("mean_airtemp_br_lag", 1:5),
+                  paste0("mean_airtemp_br_lag", 1:6),
                   mean_sst_br,
-                  paste0("mean_sst_br_lag", 1:5),
+                  paste0("mean_sst_br_lag", 1:6),
                   total_precipitation,
-                  paste0("total_precipitation_lag", 1:5),
+                  paste0("total_precipitation_lag", 1:6),
                   mean_wind_br,
-                  paste0("mean_wind_br_lag", 1:5),
+                  paste0("mean_wind_br_lag", 1:6),
                   pop_id,
                   pop_id_year,
                   mc_sim,
@@ -2098,20 +2103,20 @@ bs_sst_atpu <- lapply(0:5, function(l){
 
 saveRDS(bs_sst_atpu,file = "Results/models/bs_sst_atpu.RDS")
 
-bs_sst_blki <- lapply(0:3,function(l){
+bs_sst_blki <- lapply(0:4,function(l){
 
   mod_data <- dag_data |>
     subset(species == "BlKi") |>
     dplyr::select(year,
                   breeding_success,
                   mean_airtemp_br,
-                  paste0("mean_airtemp_br_lag", 1:3),
+                  paste0("mean_airtemp_br_lag", 1:4),
                   mean_sst_br,
-                  paste0("mean_sst_br_lag", 1:3),
+                  paste0("mean_sst_br_lag", 1:4),
                   total_precipitation,
-                  paste0("total_precipitation_lag", 1:3),
+                  paste0("total_precipitation_lag", 1:4),
                   mean_wind_br,
-                  paste0("mean_wind_br_lag", 1:3),
+                  paste0("mean_wind_br_lag", 1:4),
                   pop_id,
                   pop_id_year,
                   mc_sim,
@@ -2251,14 +2256,14 @@ saveRDS(bs_sst_blki,file = "Results/models/bs_sst_blki.RDS")
 #### Fishing influence breeding success ####
 ##########################################################################################
 
-bs_fish_atpu <- lapply(0:5, function(l){
+bs_fish_atpu <- lapply(0:6, function(l){
 
   mod_data <- dag_data |>
     subset(species == "AtPu") |>
     dplyr::select(year,
                   breeding_success,
                   std_catch,
-                  paste0("std_catch_lag", 1:5),
+                  paste0("std_catch_lag", 1:6),
                   pop_id,
                   pop_id_year,
                   mc_sim,
@@ -2385,14 +2390,14 @@ bs_fish_atpu <- lapply(0:5, function(l){
 
 saveRDS(bs_fish_atpu,file = "Results/models/bs_fish_atpu.RDS")
 
-bs_fish_blki <- lapply(0:3,function(l){
+bs_fish_blki <- lapply(0:4,function(l){
 
   mod_data <- dag_data |>
     subset(species == "BlKi") |>
     dplyr::select(year,
                   breeding_success,
                   std_catch,
-                  paste0("std_catch_lag", 1:3),
+                  paste0("std_catch_lag", 1:4),
                   pop_id,
                   pop_id_year,
                   mc_sim,
@@ -2523,18 +2528,18 @@ saveRDS(bs_fish_blki,file = "Results/models/bs_fish_blki.RDS")
 #### SST influence morphology ####
 ##########################################################################################
 
-morph_sst_atpu <- lapply(0:5, function(l){
+morph_sst_atpu <- lapply(0:6, function(l){
 
   mod_data <- dag_data |>
     subset(species == "AtPu") |>
     dplyr::select(year,
                   morphology,
                   mean_sst_br,
-                  paste0("mean_sst_br_lag", 1:5),
+                  paste0("mean_sst_br_lag", 1:6),
                   mean_airtemp_br,
-                  paste0("mean_airtemp_br_lag", 1:5),
+                  paste0("mean_airtemp_br_lag", 1:6),
                   mean_wind_br,
-                  paste0("mean_wind_br_lag", 1:5),
+                  paste0("mean_wind_br_lag", 1:6),
                   pop_id,
                   pop_id_year,
                   mc_sim,
@@ -2673,18 +2678,18 @@ morph_sst_atpu <- lapply(0:5, function(l){
 
 saveRDS(morph_sst_atpu,file = "Results/models/morph_sst_atpu.RDS")
 
-morph_sst_blki <- lapply(0:3,function(l){
+morph_sst_blki <- lapply(0:4,function(l){
 
   mod_data <- dag_data |>
     subset(species == "BlKi") |>
     dplyr::select(year,
                   morphology,
                   mean_sst_br,
-                  paste0("mean_sst_br_lag", 1:3),
+                  paste0("mean_sst_br_lag", 1:4),
                   mean_airtemp_br,
-                  paste0("mean_airtemp_br_lag", 1:3),
+                  paste0("mean_airtemp_br_lag", 1:4),
                   mean_wind_br,
-                  paste0("mean_wind_br_lag", 1:3),
+                  paste0("mean_wind_br_lag", 1:4),
                   pop_id,
                   pop_id_year,
                   mc_sim,
@@ -2827,14 +2832,14 @@ saveRDS(morph_sst_blki,file = "Results/models/morph_sst_blki.RDS")
 #### Fishing influence morphology ####
 ##########################################################################################
 
-morph_fish_atpu <- lapply(0:5, function(l){
+morph_fish_atpu <- lapply(0:6, function(l){
 
   mod_data <- dag_data |>
     subset(species == "AtPu") |>
     dplyr::select(year,
                   morphology,
                   std_catch,
-                  paste0("std_catch_lag", 1:5),
+                  paste0("std_catch_lag", 1:6),
                   pop_id,
                   pop_id_year,
                   mc_sim,
@@ -2966,14 +2971,14 @@ morph_fish_atpu <- lapply(0:5, function(l){
 
 saveRDS(morph_fish_atpu,file = "Results/models/morph_fish_atpu.RDS")
 
-morph_fish_blki <- lapply(0:3,function(l){
+morph_fish_blki <- lapply(0:4,function(l){
 
   mod_data <- dag_data |>
     subset(species == "BlKi") |>
     dplyr::select(year,
                   morphology,
                   std_catch,
-                  paste0("std_catch_lag", 1:3),
+                  paste0("std_catch_lag", 1:4),
                   pop_id,
                   pop_id_year,
                   mc_sim,
@@ -3109,16 +3114,16 @@ saveRDS(morph_fish_blki,file = "Results/models/morph_fish_blki.RDS")
 #### SST influence behaviour ####
 ##########################################################################################
 
-behav_sst_atpu <- lapply(0:5, function(l){
+behav_sst_atpu <- lapply(0:6, function(l){
 
   mod_data <- dag_data |>
     subset(species == "AtPu") |>
     dplyr::select(year,
                   behaviour,
                   mean_sst_br,
-                  paste0("mean_sst_br_lag", 1:5),
+                  paste0("mean_sst_br_lag", 1:6),
                   mean_wind_br,
-                  paste0("mean_wind_br_lag", 1:5),
+                  paste0("mean_wind_br_lag", 1:6),
                   pop_id,
                   pop_id_year,
                   mc_sim,
@@ -3248,16 +3253,16 @@ behav_sst_atpu <- lapply(0:5, function(l){
 
 saveRDS(behav_sst_atpu,file = "Results/models/behav_sst_atpu.RDS")
 
-behav_sst_blki <- lapply(0:3,function(l){
+behav_sst_blki <- lapply(0:4,function(l){
 
   mod_data <- dag_data |>
     subset(species == "BlKi") |>
     dplyr::select(year,
                   behaviour,
                   mean_sst_br,
-                  paste0("mean_sst_br_lag", 1:3),
+                  paste0("mean_sst_br_lag", 1:4),
                   mean_wind_br,
-                  paste0("mean_wind_br_lag", 1:3),
+                  paste0("mean_wind_br_lag", 1:4),
                   pop_id,
                   pop_id_year,
                   mc_sim,
@@ -3391,14 +3396,14 @@ saveRDS(behav_sst_blki,file = "Results/models/behav_sst_blki.RDS")
 #### Fishing influence behaviour ####
 ##########################################################################################
 
-behav_fish_atpu <- lapply(0:5, function(l){
+behav_fish_atpu <- lapply(0:6, function(l){
 
   mod_data <- dag_data |>
     subset(species == "AtPu") |>
     dplyr::select(year,
                   behaviour,
                   std_catch,
-                  paste0("std_catch_lag", 1:5),
+                  paste0("std_catch_lag", 1:6),
                   pop_id,
                   pop_id_year,
                   mc_sim,
@@ -3525,14 +3530,14 @@ behav_fish_atpu <- lapply(0:5, function(l){
 
 saveRDS(behav_fish_atpu,file = "Results/models/behav_fish_atpu.RDS")
 
-behav_fish_blki <- lapply(0:3,function(l){
+behav_fish_blki <- lapply(0:4,function(l){
 
   mod_data <- dag_data |>
     subset(species == "BlKi") |>
     dplyr::select(year,
                   behaviour,
                   std_catch,
-                  paste0("std_catch_lag", 1:3),
+                  paste0("std_catch_lag", 1:4),
                   pop_id,
                   pop_id_year,
                   mc_sim,

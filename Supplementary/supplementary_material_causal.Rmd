@@ -3,8 +3,8 @@ title: "Causal inference corroborates presumed drivers of North Atlantic seabird
 author: 
   - Duncan A. O’Brien$^{1}$
   - Kate Layton-Matthews$^{2}$
-  - Pol Capdevila$^{3}$
-  - Hannah Wauchope$^{4}$
+  - Pol Capdevila$^{3,4}$
+  - Hannah Wauchope$^{5}$
   - Annette Fayet$^{6}$ 
   - Tycho Anker-Nilssen$^{6}$
   - Manuel Ballesteros$^{7}$
@@ -173,7 +173,7 @@ plot_data <- pbmcapply::pbmclapply(seq_along(timeline_data), function(timeline) 
       "Morphology:\nbody mass (g)",
       "Breeding\nsuccess",
       "Survival",
-      "Count\n(breeding pairs)"
+      "Population size\n(breeding pairs)"
     )
   )) |>
   dplyr::mutate(
@@ -500,14 +500,14 @@ Yearly survival was modelled using a Cormack-Jolly-Seber model with both trap de
 $$y_{i,t} \sim Bernoulli(p_{i,t-1})$$
 $$1 \sim Bernoulli(\phi_{i,t-1})$$
 $$1 \sim Bernoulli(\chi_{i})$$
-$$p_{i,t} = invlogit(\beta_{trap[i]} + \sigma_{p,t})$$
-$$\phi_{i,t} = invlogit(\mu_{i} + \sigma_{\phi,t})$$
+$$p_{i,t} = invlogit(\beta_{dependency[i]} + \sigma_{p,t})$$
+$$\phi_{i,t} = invlogit(\mu_{transience[i]} + \sigma_{\phi,t})$$
 $$\chi_{i,t} = (1-\phi_{i,t}) + \phi_{i,t}\cdot(1-p_{i,t})\cdot \chi_{i,t+1}$$
 
-$$\beta_{trap} = Uniform(0,1)$$
-$$\mu = Uniform(0,1)$$
-$$\sigma_{p} = Normal_{+}(5,3)$$
-$$\sigma_{\phi} = Normal_{+}(5,3)$$
+$$\beta_{dependency} \sim Normal(0,1)$$
+$$\mu_{transience} \sim Normal(0,1)$$
+$$\sigma_{p} \sim Normal_{+}(5,3)$$
+$$\sigma_{\phi} \sim Normal_{+}(5,3)$$
 \doublespacing
 
 where $y$ is the capture history of a bird $i$ at timepoint $t$. $p$ is consequently the encounter probability, $\phi$ is survival probability, and $\chi$ is the probability of not capturing an individual. $\beta$ is the average trap dependence, $\mu$ is the average survival while $\sigma$ is the variance across years. 
@@ -1139,8 +1139,8 @@ patchwork::wrap_plots(stressor_ts, nrow = length(stressor_ts)) + plot_layout(gui
 
 \newpage
 
-```{r figS6, echo=FALSE, out.width= "100%", fig.align = 'center', fig.cap="Selection of adjustment sets for sea surface temperature impacts implied by the DAG in Figure 1. The focal causal nodes are indicated by circles, unmeasured variables with grey boxes, and inappropriate covariates transparent. Required covariates are the remaining nodes. A) The adjustment set for behaviour (foraging effort). B) The adjustment set for morphology (body mass), and survival. C) The adjustment set for breeding success and abundance.", out.width = "65%",fig.align = 'center'}
-knitr::include_graphics(normalizePath("Supplementary/temperature_dag.png"), rel_path = FALSE)
+```{r figS6, echo=FALSE, out.width= "100%", fig.align = 'center', fig.cap="Selection of adjustment sets for sea surface temperature impacts implied by the DAG in Figure 1. The focal causal nodes are indicated by circles, unmeasured variables with grey boxes, and inappropriate covariates transparent. Required covariates are the remaining nodes. A) The adjustment set for behaviour (foraging effort). B) The adjustment set for morphology (body mass), and survival. C) The adjustment set for breeding success and abundance.", out.width = "60%",fig.align = 'center'}
+knitr::include_graphics(normalizePath("Supplementary/temperature_dag.pdf"), rel_path = FALSE, dpi = 300)
 ```
 
 \newpage
@@ -1435,7 +1435,7 @@ sst_curves <- lapply(sst_info,`[[`,"marg_curves") |>
       "Mass (g)",
       "Breeding\nsuccess (%)",
       "Survival\nrate (%)",
-      "Count"
+      "Log population size\n(breeding pairs)"
     )
   )) |>
   dplyr::mutate(species = factor(
@@ -1680,7 +1680,7 @@ fish_curves <- lapply(fish_info,`[[`,"marg_curves") |>
       "Mass (g)",
       "Breeding\nsuccess (%)",
       "Survival\nrate (%)",
-      "Count"
+      "Log population size\n(breeding pairs)"
     )
   )) |>
   dplyr::mutate(species = factor(
@@ -1926,7 +1926,7 @@ storm_curves <- lapply(storm_info,`[[`,"marg_curves") |>
       "Mass (g)",
       "Breeding\nsuccess (%)",
       "Survival\nrate (%)",
-      "Count"
+      "Log population size\n(breeding pairs)"
     )
   )) |>
   dplyr::mutate(species = factor(
