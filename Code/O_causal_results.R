@@ -32,6 +32,7 @@ AAAAAAAAFGGGGGGGGLMMM
 sst_info <- lapply(grep("sst", causal_files, value = TRUE),function(x){
 
   model_name <- gsub("Results/models/|\\.RDS", "", x)
+
   model_info <- strsplit(model_name,"_")[[1]]
   model <- readRDS(x)
 
@@ -130,12 +131,12 @@ sst_weights <- lapply(sst_info, `[[`, "weights") |> #extract each lag weight
     levels = c("AtPu", "BlKi"),
     labels = c("Fratercula arctica", "Rissa tridactyla")
   )) |>
-  dplyr::mutate(lag = factor(lag, levels = 0:5))
+  dplyr::mutate(lag = factor(lag, levels = 0:6))
 
 sst_marg <- lapply(sst_info, `[[`, "marginal_effect") |> #extract each lag's marginal effect
   do.call("rbind", args = _) |>
   tibble::remove_rownames() |>
-  dplyr::mutate(lag = factor(lag, levels = 0:5)) |>
+  dplyr::mutate(lag = factor(lag, levels = 0:6)) |>
   dplyr::mutate(resp = factor(
     resp,
     levels = c(
@@ -186,6 +187,7 @@ sst_coefs_atpu <- ggplot(
     values = c(
       "#546087",
       "#4A67C7",
+      "#C7C4B7",
       "#C7A54A",
       "#726950",
       "#3E4047",
@@ -234,6 +236,7 @@ insets_sst_atpu <- lapply(levels(unique(sst_weights$resp)), function(r) {
       c(
         "#546087",
         "#4A67C7",
+        "#C7C4B7",
         "#C7A54A",
         "#726950",
         "#3E4047",
@@ -269,6 +272,7 @@ sst_coefs_blki <- ggplot(
     values = c(
       "#546087",
       "#4A67C7",
+      "#C7C4B7",
       "#C7A54A",
       "#726950",
       "#3E4047",
@@ -317,6 +321,7 @@ insets_sst_blki <- lapply(levels(unique(sst_weights$resp)), function(r) {
       c(
         "#546087",
         "#4A67C7",
+        "#C7C4B7",
         "#C7A54A",
         "#726950",
         "#3E4047",
@@ -456,12 +461,12 @@ fish_weights <- lapply(fish_info, `[[`, "weights") |>
     levels = c("AtPu", "BlKi"),
     labels = c("Fratercula arctica", "Rissa tridactyla")
   )) |>
-  dplyr::mutate(lag = factor(lag, levels = 0:5))
+  dplyr::mutate(lag = factor(lag, levels = 0:6))
 
 fish_marg <- lapply(fish_info, `[[`, "marginal_effect") |>
   do.call("rbind", args = _) |>
   tibble::remove_rownames() |>
-  dplyr::mutate(lag = factor(lag, levels = 0:5)) |>
+  dplyr::mutate(lag = factor(lag, levels = 0:6)) |>
   dplyr::mutate(resp = factor(
     resp,
     levels = c(
@@ -509,9 +514,10 @@ fish_coefs_atpu <- ggplot(
   scale_y_continuous(breaks = scales::pretty_breaks(n = 3),) +
   scale_x_discrete(limits = rev) +
   scale_fill_manual(
-    values = c(
+    values =  c(
       "#546087",
       "#4A67C7",
+      "#C7C4B7",
       "#C7A54A",
       "#726950",
       "#3E4047",
@@ -560,6 +566,7 @@ insets_fish_atpu <- lapply(levels(unique(fish_weights$resp)), function(r) {
       c(
         "#546087",
         "#4A67C7",
+        "#C7C4B7",
         "#C7A54A",
         "#726950",
         "#3E4047",
@@ -592,9 +599,10 @@ fish_coefs_blki <- ggplot(
   scale_y_continuous(breaks = scales::pretty_breaks(n = 3)) +
   scale_x_discrete(limits = rev) +
   scale_fill_manual(
-    values = c(
+    values =  c(
       "#546087",
       "#4A67C7",
+      "#C7C4B7",
       "#C7A54A",
       "#726950",
       "#3E4047",
@@ -643,6 +651,7 @@ insets_fish_blki <- lapply(levels(unique(fish_weights$resp)), function(r) {
       c(
         "#546087",
         "#4A67C7",
+        "#C7C4B7",
         "#C7A54A",
         "#726950",
         "#3E4047",
@@ -689,6 +698,7 @@ AAAAAAAACDDDDDDDDIMMM
 storm_info <- lapply(grep("storm", causal_files, value = TRUE),function(x){
 
   model_name <- gsub("Results/models/|\\.RDS", "", x)
+
   model_info <- strsplit(model_name,"_")[[1]]
   model <- readRDS(x)
 
@@ -787,12 +797,12 @@ storm_weights <- lapply(storm_info, `[[`, "weights") |>
     levels = c("AtPu", "BlKi"),
     labels = c("Fratercula arctica", "Rissa tridactyla")
   )) |>
-  dplyr::mutate(lag = factor(lag, levels = 0:5))
+  dplyr::mutate(lag = factor(lag, levels = 0:6))
 
 storm_marg <- lapply(storm_info, `[[`, "marginal_effect") |>
   do.call("rbind", args = _) |>
   tibble::remove_rownames() |>
-  dplyr::mutate(lag = factor(lag, levels = 0:5)) |>
+  dplyr::mutate(lag = factor(lag, levels = 0:6)) |>
   dplyr::mutate(resp = factor(
     resp,
     levels = c(
@@ -840,9 +850,10 @@ storm_coefs_atpu <- ggplot(
   scale_y_continuous(breaks = scales::pretty_breaks(n = 3),) +
   scale_x_discrete(limits = rev) +
   scale_fill_manual(
-    values = c(
+    values =  c(
       "#546087",
       "#4A67C7",
+      "#C7C4B7",
       "#C7A54A",
       "#726950",
       "#3E4047",
@@ -891,6 +902,7 @@ insets_storm_atpu <- lapply(unique(storm_weights$resp), function(r) {
       c(
         "#546087",
         "#4A67C7",
+        "#C7C4B7",
         "#C7A54A",
         "#726950",
         "#3E4047",
@@ -923,9 +935,10 @@ storm_coefs_blki <- ggplot(
   scale_y_continuous(breaks = scales::pretty_breaks(n = 3)) +
   scale_x_discrete(limits = rev) +
   scale_fill_manual(
-    values = c(
+    values =  c(
       "#546087",
       "#4A67C7",
+      "#C7C4B7",
       "#C7A54A",
       "#726950",
       "#3E4047",
@@ -974,6 +987,7 @@ insets_storm_blki <- lapply(unique(storm_weights$resp), function(r) {
       c(
         "#546087",
         "#4A67C7",
+        "#C7C4B7",
         "#C7A54A",
         "#726950",
         "#3E4047",

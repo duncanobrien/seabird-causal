@@ -1,11 +1,9 @@
 ##########################################################################################
 #### Preamble ####
 ##########################################################################################
-#https://cds.climate.copernicus.eu/
-#present HadISST2.2.0.0 1/4 degree SST and sea-ice forcing dataset
-#future projections @ SSP585 forcing
+#https://cds.climate.copernicus.eu/datasets/derived-era5-single-levels-daily-statistics?tab=overview
+#https://doi.org/10.24381/cds.4991cf48
 library(terra)
-library(ncdf4)
 library(foreach)
 library(dplyr)
 library(lubridate)
@@ -24,7 +22,7 @@ arrival_dates <- readRDS("Data/Behaviour/BreedingSeasonStartEndDates.rds") |>
       colony == "Hjelmsøya" ~ "Hjelmsoya",
       colony == "Hornøya" ~ "Hornoya",
       colony == "Røst" ~ "Rost",
-      colony == "Runde and Ålesund" ~ "Runde",
+      colony == "Runde and Alesund" ~ "Runde",
       colony == "Bjørnøya" ~ "Bjornoya",
       TRUE ~ colony
     )
@@ -52,7 +50,7 @@ colony_locs <- rbind(
       colony == "Hjelmsøya" ~ "Hjelmsoya",
       colony == "Hornøya" ~ "Hornoya",
       colony == "Røst" ~ "Rost",
-      colony == "Runde and Ålesund" ~ "Runde and Alesund",
+      colony == "Runde and Ålesund" ~ "Runde",
       colony == "Bjørnøya" ~ "Bjornoya",
       TRUE ~ colony
     )
@@ -62,44 +60,11 @@ colony_locs <- rbind(
   dplyr::left_join(arrival_dates, by = c("species", "colony"))
 
 ##########################################################################################
-#### Load daily surface temperature (@2m) and rotate ####
-##########################################################################################
-
-raw_airtemp_files <- fs::dir_ls(
-  path = c(
-    "Data/TAS/raw/highresSST-present-daily",
-    "Data/TAS/raw/highresSST-future-daily"
-  ),
-  glob = "*.nc",
-  recurse = TRUE
-) #list all data files with `target_year` suffix
-
-#Need to rotate the CMIP6 rasters in to -180:180 longitude rather than 0:360 longitude.
-#Due to the number of dates, this stage is very slow. Therefore we parallelise and save
-#the rotated files for use downstream
-cl <- parallel::makeCluster(2)
-doParallel::registerDoParallel(cl)
-
-foreach::foreach(f = seq_along(raw_airtemp_files),
-                 .packages = c("terra")) %dopar%
-  {
-    new_file <- gsub("\\.nc$", "_rotated.nc", raw_airtemp_files[f])
-    new_file <- gsub("\\/raw\\/", "/rotated/", new_file) #create new file name in Data/TAS/rotated folder
-    rast <- terra::rast(raw_airtemp_files[f]) #load raster
-    rast <- terra::rotate(rast, wopt = list(gdal = c("BIGTIFF=YES"))) #rotate raster (need bigtiff because massive raster)
-    terra::writeCDF(rast, new_file, overwrite = TRUE) #save out
-  }
-parallel::stopCluster(cl)
-
-##########################################################################################
-#### Load rotated surface temperature (@2m) and crop ####
+#### Load surface temperature (Kelvin @2m; var = 2m_temperature) and crop ####
 ##########################################################################################
 
 airtemp_files <- fs::dir_ls(
-  path = c(
-    "Data/TAS/rotated/highresSST-present-daily",
-    "Data/TAS/rotated/highresSST-future-daily"
-  ),
+  path ="Data/TAS",
   glob = "*.nc",
   recurse = TRUE
 ) #list all .nc data files in the rotated folder
@@ -148,7 +113,22 @@ parallel::stopCluster(cl)
 #### Summarise surface temperature to year ####
 ##########################################################################################
 
-airtemp_yr <- airtemp |>
+airtemp_daily <- airtemp |>
+  dplyr::mutate(
+    year = lubridate::year(date),
+    month = lubridate::month(date),
+    day = lubridate::day(date)
+  ) |>
+  dplyr::mutate(season_date = ifelse( #assign breeding season based upon days and months
+    (month > arrival_month_mean & month < departure_month_mean) |
+      (month == arrival_month_mean & day >= arrival_day_mean) |
+      (month == departure_month_mean & day <= departure_day_mean),
+    "breeding",
+    "nonbreeding"
+  ),
+  .by = c("species","colony"))
+
+airtemp_yr <- airtemp_daily |>
   dplyr::mutate(year = lubridate::year(date),
                  month = lubridate::month(date),
                  day = lubridate::day(date)) |>
@@ -159,11 +139,12 @@ airtemp_yr <- airtemp |>
     "breeding",
     "nonbreeding"
   )) |>
+  subset(season == "breeding") |>
   dplyr::reframe(
     mean_airtemp = mean(airtemp, na.rm = TRUE),
     .by = c(species, colony, year, season)
   ) |>
-  dplyr::mutate(colony = dplyr::if_else(colony == "Runde and Alesund", "Runde", colony)) |>
   dplyr::select(species, colony, season, year, mean_airtemp)
 
+saveRDS(airtemp_daily,"Data/TAS/OutputDat_mean_airtemp_daily.RDS")
 write.csv(airtemp_yr,"Data/TAS/OutputDat_mean_airtemp.csv", row.names = FALSE)

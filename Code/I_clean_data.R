@@ -41,22 +41,48 @@ abundance_isf <- readxl::read_excel("Data/Abundances/Isfjorden_BlKi_count.xlsx")
     .by = c(species, colony, year)
   )
 
+# abundance_rost <- readxl::read_excel("Data/Abundances/Krykkje overvåkingsdata Røst til Kate.xlsx") |>
+#   janitor::row_to_names(row_number = 2) |> #set colnames as plot names
+#   janitor::clean_names() |>
+#   dplyr::slice(-1) |> #drop irrelevant row
+#   dplyr::rename(year = na) |>
+#   dplyr::select(year, k_viii, k_viii_2, skrent_a, skrent_b, k_ix, k_x, greger, tyvsoy) |> #only select estimates at certain plots
+#   dplyr::mutate(dplyr::across(dplyr::everything(), ~as.numeric(.x))) |>
+#   tidyr::pivot_longer(-year, names_to = "site_number", values_to = "est_count") |>
+#   tidyr::drop_na(est_count) |>
+#   dplyr::mutate(colony = "Røst", species = "BlKi") |> #using file name, label colony and species
+#   dplyr::reframe(
+#     tot_count = sum(est_count,na.rm = FALSE),
+#     nsites = length(1:dplyr::n()),
+#     .by = c(species, colony, year)
+#   ) |>
+#   subset(year >= 1982) #subset following Tycho's advice
+
 abundance_rost <- readxl::read_excel("Data/Abundances/Krykkje overvåkingsdata Røst til Kate.xlsx") |>
   janitor::row_to_names(row_number = 2) |> #set colnames as plot names
   janitor::clean_names() |>
   dplyr::slice(-1) |> #drop irrelevant row
   dplyr::rename(year = na) |>
-  dplyr::select(year, k_viii, k_viii_2, skrent_a, skrent_b, k_ix, k_x, greger, tyvsoy) |> #only select estimates at certain plots
-  dplyr::mutate(dplyr::across(dplyr::everything(), ~as.numeric(.x))) |>
-  tidyr::pivot_longer(-year, names_to = "site_number", values_to = "est_count") |>
-  tidyr::drop_na(est_count) |>
-  dplyr::mutate(colony = "Røst", species = "BlKi") |> #using file name, label colony and species
-  dplyr::reframe(
-    tot_count = sum(est_count,na.rm = FALSE),
-    nsites = length(1:dplyr::n()),
-    .by = c(species, colony, year)
-  ) |>
-  subset(year >= 1982) #subset following Tycho's advice
+  dplyr::select(year, k_i, k_ii, k_iii, k_iv, k_v, k_xii, k_xiii, k_viii, k_viii_2, skrent_a, skrent_b, k_ix, k_x, greger, tyvsoy) |> #only select estimates at certain plots
+  dplyr::mutate(dplyr::across(dplyr::everything(), ~as.numeric(.x)))|>
+  dplyr::rowwise() |>
+  dplyr::mutate(vedoy = sum(k_i, k_ii, k_iii, k_iv, k_v, k_xii, na.rm = TRUE),
+                n_vedoy = length(!is.na(c(k_i, k_ii, k_iii, k_iv, k_v, k_xii))),
+                harbour = sum(k_viii, k_viii_2, skrent_a, skrent_b, k_ix, k_x, greger, tyvsoy, na.rm = TRUE),
+                n_harbour = length(!is.na(c(k_viii, k_viii_2, skrent_a, skrent_b, k_ix, k_x, greger, tyvsoy)))) |>
+  dplyr::mutate(total = sum(vedoy,harbour),
+                n_total = sum(n_vedoy,n_harbour)) |>
+  dplyr::mutate(ref_sample = 17296/408) |> #true abundance divided by sampled abundance on Vedoy
+  dplyr::mutate(vedoy_weight = (vedoy*(ref_sample*n_vedoy/(ref_sample*n_vedoy+n_harbour))),
+                harbour_weight = (harbour*(n_harbour/(ref_sample*n_vedoy+n_harbour))),
+                tot_count = vedoy_weight + harbour_weight,
+                nsites = sum(n_vedoy,n_harbour)) |>
+  dplyr::mutate(vedoy_contr = vedoy_weight/tot_count,
+                harbour_contr = harbour_weight/tot_count) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(tot_count = round(tot_count, digits = 0)) |> #convert weighted average to integer
+  dplyr::mutate(colony = "Røst", species = "BlKi") |>
+  subset(year >= 1988) #subset following Tycho's advice
 
 abundances <- read.csv("Data/Abundances/SEAPOP_Abundances_forMultiStress_noDupl.csv") |>
   janitor::clean_names() |>
@@ -74,7 +100,8 @@ abundances <- read.csv("Data/Abundances/SEAPOP_Abundances_forMultiStress_noDupl.
     .by = c(species, colony, year)
   ) |> #(?) sum counts across subsites (estimate spatial area too)
   subset(interaction(species, colony) != "BlKi.Røst") |> #drop Rost kittiwakes as we're using a different dataset
-  dplyr::bind_rows(abundance_isf, abundance_rost) |> #add colonies with separate data files
+  dplyr::bind_rows(abundance_isf, abundance_rost |>
+                     dplyr::select(species,colony,year,tot_count,nsites)) |> #add colonies with separate data files
   dplyr::mutate(
     colony = dplyr::case_when(
       colony == "Hjelmsøya" ~ "Hjelmsoya",
@@ -131,18 +158,54 @@ behaviour_prop <- do.call("rbind", lapply(
 
 breeding_success_rost_files <- fs::dir_ls(path = "Data/Breeding success", regexp = "Rost") #Rost data is most update in separate file
 
+# breeding_success_rost <- do.call("rbind", lapply(
+#   breeding_success_rost_files,
+#   FUN = function(file) {
+#     file_info <- gsub("Data/Breeding success/|_BS|.xlsx|.xls|.csv", "", file)
+#
+#     read.csv(file, sep = ";") |>
+#       janitor::clean_names() |>
+#       dplyr::mutate(species = strsplit(file_info, "_")[[1]][2],
+#                     colony =  strsplit(file_info, "_")[[1]][1]) |> #using file name, label colony and species
+#       dplyr::rename(bs = breeding_success) |>
+#       dplyr::select(-c(art, productivity_unit, se)) |>
+#       dplyr::mutate(successes = NA) #populate missing column with NAs
+#   }
+# )) |>
+#   tibble::remove_rownames()
+
 breeding_success_rost <- do.call("rbind", lapply(
   breeding_success_rost_files,
   FUN = function(file) {
     file_info <- gsub("Data/Breeding success/|_BS|.xlsx|.xls|.csv", "", file)
 
-    read.csv(file, sep = ";") |>
-      janitor::clean_names() |>
-      dplyr::mutate(species = strsplit(file_info, "_")[[1]][2],
-                    colony =  strsplit(file_info, "_")[[1]][1]) |> #using file name, label colony and species
-      dplyr::rename(bs = breeding_success) |>
-      dplyr::select(-c(art, productivity_unit, se)) |>
-      dplyr::mutate(successes = NA) #populate missing column with NAs
+    spp = strsplit(file_info, "_")[[1]][2]
+
+    if(spp == "AtPu"){
+      read.csv(file, sep = ";") |>
+        janitor::clean_names() |>
+        dplyr::mutate(species = spp,
+                      colony =  strsplit(file_info, "_")[[1]][1]) |> #using file name, label colony and species
+        dplyr::rename(bs = breeding_success) |>
+        dplyr::select(-c(art, productivity_unit, se)) |>
+        dplyr::mutate(successes = NA) #populate missing column with NAs
+    }else if(spp == "BlKi"){
+      read.csv(file) |>
+        janitor::clean_names() |>
+        dplyr::left_join(abundance_rost |>
+                           dplyr::select(year, vedoy_contr, harbour_contr),by = "year") |>
+        dplyr::rowwise() |> #rowwise necesary to calculate rowsums
+        dplyr::mutate(vedoy_weight = vedoy_mean*vedoy_contr,
+                      harbour_weight = harbour_mean*harbour_contr,
+                      bs = vedoy_weight + harbour_weight) |>
+        dplyr::ungroup() |>
+        dplyr::mutate(species = spp,
+                      colony =  strsplit(file_info, "_")[[1]][1]) |> #using file name, label colony and species
+        dplyr::select(species, colony, year, bs) |>
+        dplyr::mutate(successes = NA, n = NA) |>
+        subset(year >= 1988 & year != 2025)
+    }
+
   }
 )) |>
   tibble::remove_rownames()

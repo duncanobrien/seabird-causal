@@ -1,17 +1,17 @@
 ---
-title: "Causal inference corroborates presumed drivers of North Atlantic seabird declines"
+title: "Time-lagged causal inference corroborates presumed drivers of North Atlantic seabird ecology"
 author: 
   - Duncan A. O’Brien$^{1}$
   - Kate Layton-Matthews$^{2}$
   - Pol Capdevila$^{3,4}$
-  - Hannah Wauchope$^{5}$
-  - Annette Fayet$^{6}$ 
+  - Hannah S. Wauchope$^{5}$
+  - Annette L. Fayet$^{6}$ 
   - Tycho Anker-Nilssen$^{6}$
   - Manuel Ballesteros$^{7}$
   - Ingar S. Bringsvor$^{8}$
   - Signe Christensen-Dalsgaard$^{6}$
   - Nina Dehnhard$^{6}$
-  - Sebastien Descamps$^{9}$
+  - Sébastien Descamps$^{9}$
   - Kjell Einar Erikstad$^{7}$
   - Kevin Hodges$^{10}$
   - Svein-Håkon Lorentsen$^{6}$
@@ -131,10 +131,10 @@ plot_data <- pbmcapply::pbmclapply(seq_along(timeline_data), function(timeline) 
       dplyr::left_join(precip_yr |>
                          dplyr::select(mean_precipitation_flux, total_precipitation, species, colony, year), by = c("species", "colony", "year")) |>
       dplyr::left_join(airtemp_yr |>
-                          dplyr::select(mean_airtemp_br,mean_airtemp_nbr, species, colony, year), by = c("species", "colony", "year")) |>
+                          dplyr::select(mean_airtemp_br, species, colony, year), by = c("species", "colony", "year")) |>
       dplyr::left_join(storm_yr, by = c("species", "colony", "year")) |>
       dplyr::left_join(wind_yr |>
-                          dplyr::select(mean_wind_br, mean_wind_nbr, species, colony, year), by = c("species", "colony", "year")) |>
+                          dplyr::select(mean_wind_br, species, colony, year), by = c("species", "colony", "year")) |>
       dplyr::left_join(fish_catch |>
                          dplyr::select(std_catch, species, colony, year), by = c("species", "colony", "year")) |>
       dplyr::left_join(abundances |>
@@ -145,7 +145,7 @@ plot_data <- pbmcapply::pbmclapply(seq_along(timeline_data), function(timeline) 
       tidyr::fill(nsites, .direction = "down") |>
       dplyr::ungroup() |>
        tidyr::pivot_longer(
-        c(mean_sst_br,mean_sst_nbr, std_catch, tot_duration, mean_precipitation_flux, total_precipitation, mean_wind_br,mean_wind_nbr,mean_airtemp_br,mean_airtemp_nbr,behaviour, morphology, breeding_success, survival, abundance),
+        c(mean_sst_br,mean_sst_nbr, std_catch, tot_duration, mean_precipitation_flux, total_precipitation, mean_wind_br,,mean_airtemp_br,behaviour, morphology, breeding_success, survival, abundance),
         names_to = "metric",
         values_to = "metric_value"
       ) |>
@@ -157,7 +157,7 @@ plot_data <- pbmcapply::pbmclapply(seq_along(timeline_data), function(timeline) 
   do.call("rbind", args = _) |>
   dplyr::mutate(metric = factor(
     metric,
-    levels = c("mean_sst_br","mean_sst_nbr", "std_catch", "tot_duration", "mean_precipitation_flux", "total_precipitation", "mean_wind_br","mean_wind_nbr" ,"mean_airtemp_br","mean_airtemp_nbr","behaviour", "morphology", "breeding_success", "survival", "abundance"),
+    levels = c("mean_sst_br","mean_sst_nbr", "std_catch", "tot_duration", "mean_precipitation_flux", "total_precipitation", "mean_wind_br","mean_airtemp_br","behaviour", "morphology", "breeding_success", "survival", "abundance"),
     labels  = c(
       "Stressor:\nbreeding season\nmean SST (°C)",
       "Stressor:\nnon-breeding season\nmean SST (°C)",
@@ -166,9 +166,7 @@ plot_data <- pbmcapply::pbmclapply(seq_along(timeline_data), function(timeline) 
       "Stressor:\nmean\nprecipitation",
       "Stressor:\ntotal\nprecipitation (mm)",
       "Stressor:\nbreeding season\nmean windspeed (m/s)",
-      "Stressor:\nnon-breeding season\nmean windspeed (m/s)",
       "Stressor:\nbreeding season\nmean air\ntemperature (°C)",
-      "Stressor:\nnon-breeding season\nmean air\ntemperature (°C)",
       "Behaviour:\nforaging effort\n(proportion of day)",
       "Morphology:\nbody mass (g)",
       "Breeding\nsuccess",
@@ -426,7 +424,25 @@ Endogeneity also exists given our belief that Cerini et al. (2023)’s assertion
 
 \newpage
 
-# S2: Model equations
+# S2: Supplementary methods
+
+### Røst kittiwake abundance
+Our estimates for Røst kittiwake abundance use data from two sites (Vedøy and Harbour) which display different trends and consequently different insights into the fate of this colony (i.e. Vedøy supported a large population which declined over 40 years to extinction in 2020, whereas Harbour is a much smaller colony that emerged in 1980, grew, and now is in decline). While maximum apparently occupied nests were similar between the two sites, Vedøy counts represented 2% sampling effort (estimated from a true versus sampling plot count comparison made in 1988) whereas it was 100% at Harbour. We therefore estimated Røst kittiwake population size as the weighted average between the two sites using the following equation:
+
+$$x_{røst} = \frac{w_{vedøy} \cdot x_{vedøy} + w_{harbour} \cdot x_{harbour}}{w_{vedøy} + w_{harbour}}$$
+$$w_{vedøy} = \frac{\Lambda \cdot nplots_{vedøy}}{\Lambda \cdot nplots_{vedøy} + nplots_{harbour}}$$
+$$w_{harbour} = \frac{nplots_{harbour}}{\Lambda \cdot nplots_{vedøy} + nplots_{harbour}}$$
+$$\Lambda = \frac{x_{true}}{x_{sample}}$$
+where $w$ is the site’s weight, $x$ is the site’s population size summed across all sampling plots, $nplots$ is the number of sampling plots at the site, and $\Lambda$ is the ratio of true kittiwake count to total sample plot count on Vedøy in 1988. 
+
+Røst kittiwake breeding success was then estimated as a weighted average relative to each site’s time varying contribution to the colony using the equation:
+ 
+$$bs_{røst,i} = \frac{\gamma_{vedøy, i} \cdot bs_{vedøy, i} + \gamma_{harbour, i} \cdot bs_{harbour, i}}{\gamma_{vedøy, i} + \gamma_{harbour, i}}$$ 
+$$\gamma_{vedøy, i} = \frac{w_{vedøy} \cdot x_{vedøy, i}}{x_{røst, i}}$$
+$$\gamma_{harbour, i} = \frac{w_{harbour} \cdot x_{harbour, i}}{x_{røst, i}}$$
+where $w$ is the site weight, $x_{i}$ is the site’s population size summed across all sampling plots in year $i$, $bs$ is the site’s breeding success, and $\gamma_{i}$ is the site’s relative contribution to the total Røst colony population size in year $i$.
+
+# S3: Model equations
 
 ### Equation 1: Average body mass
 
@@ -613,9 +629,22 @@ where $y$ is the observed measurement at index $i$, $x_{i}$ is the causal variab
 
 \newpage
 
-# S3: Supplementary figures
+# S4: Supplementary figures
 
 ```{r figS1,echo=FALSE,fig.width = 7.5, fig.height=5, fig.cap="Colony locations and breeding season core-area kernels relative to A) Fiskeridirektoratet main fishing areas and B) mean CMIP6 estimated sea surface temperature (°C) on 6th May 2010."}
+my_wkt = 'PROJCS["Lambert_Azimuthal_Equal_Area",
+ GEOGCS["GCS_WGS_1984",
+  DATUM["D_WGS_1984",
+   SPHEROID["WGS_1984",6378137.0,298.257223563]],
+  PRIMEM["Greenwich",0.0],
+  UNIT["Degree",0.0174532925199433]],
+ PROJECTION["Lambert_Azimuthal_Equal_Area"],
+ PARAMETER["False_Easting",0.0],
+ PARAMETER["False_Northing",0.0],
+ PARAMETER["Central_Meridian",22.0],
+ PARAMETER["Latitude_Of_Origin",70.0],
+ UNIT["Meter",1.0]]'
+
 AtPu_locs <- readRDS("Data/Behaviour/puffin_position_data.RDS") |>
   dplyr::mutate(species = "AtPu")  |>
   dplyr::select(species, colony, col_lon, col_lat) |>
@@ -629,65 +658,64 @@ BlKi_locs <- readRDS("Data/Behaviour/kittiwake_position_data.RDS") |>
 spp_kernels <- read.csv("Data/Behaviour/OutputDat_Kernel.csv") |>
   subset(season == "breeding") |>
   dplyr::mutate(colony = ifelse(
-        colony == "Runde and Ålesund", "Runde", colony
-      )) |>
-      dplyr::mutate(colony = dplyr::case_when(
-      colony == "Runde" & grepl("BlKi",species) ~  "Ålesund",
-      colony == "Sklinna" ~ "Sør-Gjæslingan",
-      TRUE ~ colony
-    )) |>
+    colony == "Runde and Ålesund", "Runde", colony
+  )) |>
+  dplyr::mutate(colony = dplyr::case_when(
+    colony == "Runde" & grepl("BlKi",species) ~  "Ålesund",
+    colony == "Sklinna" ~ "Sør-Gjæslingan",
+    TRUE ~ colony
+  )) |>
   dplyr::mutate(group = interaction(species,colony,piece)) |>
   dplyr::mutate(species = ifelse(species == "AtPu", "Fratercula arctica", "Rissa tridactyla"))
 
-rast <- terra::rast("Data/SST/rotated/highresSST-present-daily/ts_Eday_CNRM-CM6-1-HR_highresSST-present_r1i1p1f2_gr_20100101-20141231_rotated.nc") #load rotated raster
+rast <- terra::rast("Data/SST/ERA5_SST_2010_05.nc") #load rotated raster
 terra::values(rast) <- terra::values(rast) - 273.15
-
-e <- terra::ext(-5, 439, 55, 82)
-rcrop <- terra::crop(rast, e)[["ts_Eday_CNRM-CM6-1-HR_highresSST-present_r1i1p1f2_gr_20100101-20141231_rotated_126"]]  #mask the raster to the polygon(s)
+rcrop <- rast[[time(rast) == "2010-05-06"]]
 
 load("Data/Fishery/fdir_areas.rda")
 
 main_areas <- terra::vect(fdir_main_areas)
 
 ggplot() +
-  geom_spatvector(data = main_areas,fill = NA) +
-  geom_spatvector_text(data = main_areas,aes(label = main_area),size = 2) +
-  geom_polygon(
-    data = spp_kernels,
-    aes(
-      x = long,
-      y = lat,
-      group = interaction(colony, season, piece)), 
+  geom_sf(data = sf::st_as_sf(main_areas) |>
+            sf::st_transform(my_wkt),
+          fill = NA) +
+  geom_sf_label(data = sf::st_as_sf(main_areas)  |>
+                                sf::st_transform(my_wkt),
+          aes(label = main_area),size = 2, label.size=NA, fill = NA) +
+  geom_sf(
+    data = spp_kernels |>
+      sf::st_as_sf(coords = c("long", "lat"), crs = my_wkt) |>
+      dplyr::summarise(geometry = sf::st_combine(geometry), .by = c(species, colony, season, piece)) |>
+      sf::st_cast("POLYGON"),
+    aes(group = interaction(colony, season, piece)), 
     linewidth = 0.5,
     fill = "grey20",
     col = NA,
     alpha = 0.2
   ) +
-  geom_polygon(
-    data = ggplot2::map_data("world") ,
-    aes(x = long, y = lat, group = group) ,
+  geom_sf(
+    data = ggplot2::map_data("world") |>
+      sf::st_as_sf(coords = c("long", "lat"), crs = 4326) |>
+      dplyr::summarise(geometry = sf::st_combine(geometry), .by = group) |>
+      sf::st_cast("POLYGON") |>
+      sf::st_transform(my_wkt),
+    aes(group = group) ,
     colour = NA,
     fill = "grey80", linewidth = 1
   ) +
-  geom_point(
+  geom_sf(
     data = 
       BlKi_locs |>
       rbind(AtPu_locs) |>
-      dplyr::mutate(species = ifelse(species == "AtPu", "Fratercula arctica", "Rissa tridactyla")),
-    aes(x = col_lon, y = col_lat),
+      dplyr::mutate(species = ifelse(species == "AtPu", "Fratercula arctica", "Rissa tridactyla")) |>
+      sf::st_as_sf(coords = c("col_lon", "col_lat"), crs = 4326) |>
+      sf::st_cast("POINT") |>
+      sf::st_transform(my_wkt),
     size = 3
   ) +
-  # ggrepel::geom_text_repel(data = 
-  #                            BlKi_locs |>
-  #                            rbind(AtPu_locs) |>
-  #                            dplyr::mutate(colony = ifelse(
-  #                              colony == "Runde and Ålesund", "Runde", colony
-  #                            )) |>
-  #                            dplyr::mutate(species = ifelse(species == "AtPu", "Fratercula arctica", "Rissa tridactyla")) |>
-  #                            dplyr::distinct(species,colony,col_lon,col_lat),
-  #                          aes(x = col_lon, y = col_lat, label = colony), size = 3) +
   facet_wrap(~ species, nrow = 2,strip.position = "right") +
-  coord_sf(xlim = c(-5, 40), ylim = c(58, 78)) +  # for fixing the limits of the map
+  coord_sf(xlim = c(-1800000, 900000), ylim = c(-1000000, 1000000)) +  # for fixing the limits of the map
   xlab("Longitude") +
   ylab("Latitude") +
   theme_bw(base_size = 12) +
@@ -703,34 +731,38 @@ ggplot() +
     ),
     plot.margin = unit(c(0, 0, 0, 0), "points")
   ) +
-  ggplot() +
+ggplot() +
   geom_spatraster(data = rcrop, na.rm = FALSE,alpha = 0.5) +
-  geom_polygon(
+  geom_sf(
     data = spp_kernels |>
-        dplyr::mutate(colony = ifelse(
+      dplyr::mutate(colony = ifelse(
         colony == "Runde and Ålesund", "Runde", colony
       )) |>
       dplyr::mutate(colony = dplyr::case_when(
-      colony == "Runde" & grepl("BlKi",species) ~  "Ålesund",
-      colony == "Sklinna" ~ "Sør-Gjæslingan",
-      TRUE ~ colony
-    )),
-    aes(
-      x = long,
-      y = lat,
-      group = interaction(colony, season, piece)), 
+        colony == "Runde" & grepl("BlKi",species) ~  "Ålesund",
+        colony == "Sklinna" ~ "Sør-Gjæslingan",
+        TRUE ~ colony
+      ))|>
+      sf::st_as_sf(coords = c("long", "lat"), crs = my_wkt) |>
+      dplyr::summarise(geometry = sf::st_combine(geometry), .by = c(species, colony, season, piece)) |>
+      sf::st_cast("POLYGON"),
+    aes(group = interaction(colony, season, piece)), 
     linewidth = 0.5,
     fill = "grey20",
     col = NA,
     alpha = 0.2
   ) +
-  geom_polygon(
-    data = ggplot2::map_data("world") ,
-    aes(x = long, y = lat, group = group) ,
+  geom_sf(
+    data = ggplot2::map_data("world") |>
+      sf::st_as_sf(coords = c("long", "lat"), crs = 4326) |>
+      dplyr::summarise(geometry = sf::st_combine(geometry), .by = group) |>
+      sf::st_cast("POLYGON") |>
+      sf::st_transform(my_wkt),
+    aes(group = group) ,
     colour = NA,
     fill = "grey80", linewidth = 1
   ) +
-  geom_point(
+  geom_sf(
     data = 
       BlKi_locs |>
       rbind(AtPu_locs) |>
@@ -738,31 +770,40 @@ ggplot() +
         colony == "Runde and Ålesund", "Runde", colony
       )) |>
       dplyr::mutate(colony = dplyr::case_when(
-      colony == "Runde" & grepl("BlKi",species) ~  "Ålesund",
-      colony == "Sklinna" ~ "Sør-Gjæslingan",
-      TRUE ~ colony
-    )) |>
-      dplyr::mutate(species = ifelse(species == "AtPu", "Fratercula arctica", "Rissa tridactyla")),
-    aes(x = col_lon, y = col_lat),
+        colony == "Runde" & grepl("BlKi",species) ~  "Ålesund",
+        colony == "Sklinna" ~ "Sør-Gjæslingan",
+        TRUE ~ colony
+      )) |>
+      dplyr::mutate(species = ifelse(species == "AtPu", "Fratercula arctica", "Rissa tridactyla")) |>
+      sf::st_as_sf(coords = c("col_lon", "col_lat"), crs = 4326) |>
+      sf::st_cast("POINT") |>
+      sf::st_transform(my_wkt),
     size = 3
   ) +
-  ggrepel::geom_text_repel(data = 
-                             BlKi_locs |>
-                             rbind(AtPu_locs) |>
-                              dplyr::mutate(colony = ifelse(
+  ggrepel::geom_label_repel(
+    data =BlKi_locs |>
+      rbind(AtPu_locs) |>
+      dplyr::mutate(colony = ifelse(
         colony == "Runde and Ålesund", "Runde", colony
       )) |>
       dplyr::mutate(colony = dplyr::case_when(
-      colony == "Runde" & grepl("BlKi",species) ~  "Ålesund",
-      colony == "Sklinna" ~ "Sør-Gjæslingan",
-      TRUE ~ colony
-    )) |>
+        colony == "Runde" & grepl("BlKi",species) ~  "Ålesund",
+        colony == "Sklinna" ~ "Sør-Gjæslingan",
+        TRUE ~ colony
+      )) |>
       dplyr::mutate(species = ifelse(species == "AtPu", "Fratercula arctica", "Rissa tridactyla")) |>
-                             dplyr::distinct(species,colony,col_lon,col_lat),
-                           aes(x = col_lon, y = col_lat, label = colony), size = 3) +
-  scale_fill_princess_c(na.value = "transparent", name = "2010-05-06\ntemperature (°C)\n0m above sea level") +
+      dplyr::distinct(species,colony,col_lon,col_lat) |>
+      sf::st_as_sf(coords = c("col_lon", "col_lat"), crs = 4326) |>
+      sf::st_cast("POINT") |>
+      sf::st_transform(my_wkt),
+    aes(label = colony, geometry = geometry),
+    stat = "sf_coordinates",
+    min.segment.length = 0,
+    label.size=NA, fill = NA
+  ) +
+  scale_fill_princess_c(na.value = "transparent", name = "2010-05-06\nsea surface temperature (°C)", limits = c(-5,15)) +
   facet_wrap(~ species, nrow = 2,strip.position = "right") +
-  coord_sf(xlim = c(-5, 40), ylim = c(58, 78)) +  # for fixing the limits of the map
+  coord_sf(crs = my_wkt, xlim = c(-1800000, 900000), ylim = c(-1000000, 1000000)) +  # for fixing the limits of the map
   xlab("Longitude") +
   ylab("") +
   theme_bw(base_size = 12) +
@@ -791,9 +832,13 @@ ggplot() +
 
 \newpage
 
+\blandscape
+
 ```{r figoverview,echo=FALSE, out.width= "90%",fig.align = 'center', fig.cap="Visualisation of the analytical workflow. Raw data is either averaged using generalised linear mixed effect models prior to interpolation, or is interpolated directly. These interpolated time series are then analysed to identify the causal relationships."}
 knitr::include_graphics(normalizePath("Supplementary/multidim-wp1_workflow_causal_supplementary.png"), rel_path = FALSE)
 ```
+
+\elandscape
 
 \newpage
 
@@ -1062,21 +1107,22 @@ stressor_ts <- lapply(stressors, function(x) {
       "Stressor:\nnon-breeding season\nmean SST (°C)",
       "Stressor:\ntotal\nprecipitation (mm)",
       "Stressor:\nbreeding season\nmean air\ntemperature (°C)",
-      "Stressor:\nnon-breeding season\nmean air\ntemperature (°C)",
       "Stressor:\nbreeding season\nmean windspeed (m/s)",
-      "Stressor:\nnon-breeding season\nmean windspeed (m/s)",
       "Stressor:\nstandardised\ncatch (t/biomass)",
       "Stressor:\nstorm\nduration (days)"),
                                       labels =  c("Breeding season\nmean SST (°C)",
                                                   "Non-breeding season\nmean SST (°C)",
                                                   "Colony total\nprecipitation (mm)",
       "Breeding season\nmean air\ntemperature (°C)",
-      "Non-breeding season\nmean air\ntemperature (°C)",
       "Breeding season\nmean wind speed (m/s)",
-      "Non-breeding season\nmean wind speed (m/s)",
       "Standardised\ncatch (t/biomass)",
       "Storm\nduration (days)"))) |>
-      dplyr::mutate(species = ifelse(species == "AtPu", "Fratercula arctica", "Rissa tridactyla")),
+      dplyr::mutate(species = ifelse(species == "AtPu", "Fratercula arctica", "Rissa tridactyla")) |>
+      dplyr::mutate(colony = dplyr::case_when(
+      colony == "Runde" & species == "Fratercula arctica" ~  "Ålesund",
+      colony == "Sklinna" ~ "Sør-Gjæslingan",
+      TRUE ~ colony
+    )),
     aes(
       x = year,
       y = metric_value
@@ -1095,7 +1141,8 @@ stressor_ts <- lapply(stressors, function(x) {
       "#0072B2",
       "#D55E00",
       "#CC79A7",
-      "grey80"
+      "grey80",
+      "black"
     ),
     name = NULL
   ) +
@@ -1157,7 +1204,7 @@ knitr::include_graphics(normalizePath("Results/figures/storm_dag.png"), rel_path
 
 \newpage
 
-```{r figSdemo, echo=FALSE, warning = FALSE, message = FALSE, fig.cap="Demonstration of lagged causal model ability to correctly detect both the true causal effect and lag in simulated data. Generating equations: $\\mu = 0.5 \\cdot x_{t-2}$; $y \\sim Normal(\\mu, \\sigma=0.5)$; $y \\sim OrderedBeta(\\mu, \\phi=0.5)$"}
+```{r figSdemo, echo=FALSE, warning = FALSE, message = FALSE, fig.cap="Demonstration of lagged causal model ability to correctly detect both the true causal effect and lag in simulated data. Generating equations: $\\mu = 0.5 \\cdot x_{t-2}$; $y \\sim Normal(\\mu, \\sigma=0.5)$; $y \\sim OrderedBeta(\\mu, \\phi=0.5)$. Six models are fit to each dataset (one for each lag), with each model assigned a weight based upon its leave-one-out predictive ability. Estimates are presented as density plots of model posterior distributions where points are median estimates, and error bars the 95% credible interval. Stacked bar charts are the model weights, labelled by each lag. These simulation experiments demonstrate that the correct causal effect is estimated (i.e $0.5$), and the correct lag (i.e. $t-2$) is the dominant contributor (i.e. fills the majority of the stacked bar)."}
 p_gaus <- ggplot(gaus_coefs,
                   aes(x =  lag, y = .value, fill = lag_fill)) +
   ggdist::stat_slabinterval(
@@ -1435,7 +1482,7 @@ sst_curves <- lapply(sst_info,`[[`,"marg_curves") |>
       "Mass (g)",
       "Breeding\nsuccess (%)",
       "Survival\nrate (%)",
-      "Log population size\n(breeding pairs)"
+      "Log population\nsize (breeding\npairs)"
     )
   )) |>
   dplyr::mutate(species = factor(
@@ -1443,7 +1490,7 @@ sst_curves <- lapply(sst_info,`[[`,"marg_curves") |>
     levels = c("AtPu", "BlKi"),
     labels = c("Fratercula arctica", "Rissa tridactyla")
   )) |>
-  dplyr::mutate(lag = factor(lag, levels = 0:5)) |>
+  dplyr::mutate(lag = factor(lag, levels = 0:6)) |>
   dplyr::mutate(draw = dplyr::if_else(resp == "Count", exp(draw), draw)) |>
   dplyr::group_by(species, resp, lag, .variable) |>
   ggdist::median_qi(.exclude = c("drawid", "mc_sim", "pred_mean", "pred_sd")) |>
@@ -1483,7 +1530,8 @@ ggplot(sst_curves |>
         "#C7A54A",
         "#726950",
         "#3E4047",
-        "#333027"
+        "#333027",
+        "grey"
       )
     ),
     name = "Lag",
@@ -1495,7 +1543,8 @@ ggplot(sst_curves |>
         "#C7A54A",
         "#726950",
         "#3E4047",
-        "#333027"
+        "#333027",
+        "grey"
       )
     ),
     drop = FALSE,
@@ -1536,7 +1585,8 @@ ggplot(sst_curves |>
         "#C7A54A",
         "#726950",
         "#3E4047",
-        "#333027"
+        "#333027",
+        "grey"
       )
     ),
     drop = FALSE,
@@ -1548,7 +1598,8 @@ ggplot(sst_curves |>
         "#C7A54A",
         "#726950",
         "#3E4047",
-        "#333027"
+        "#333027",
+        "grey"
       )
     ),
     drop = FALSE,
@@ -1680,7 +1731,7 @@ fish_curves <- lapply(fish_info,`[[`,"marg_curves") |>
       "Mass (g)",
       "Breeding\nsuccess (%)",
       "Survival\nrate (%)",
-      "Log population size\n(breeding pairs)"
+      "Log population\nsize (breeding\npairs)"
     )
   )) |>
   dplyr::mutate(species = factor(
@@ -1688,7 +1739,7 @@ fish_curves <- lapply(fish_info,`[[`,"marg_curves") |>
     levels = c("AtPu", "BlKi"),
     labels = c("Fratercula arctica", "Rissa tridactyla")
   )) |>
-  dplyr::mutate(lag = factor(lag, levels = 0:5)) |>
+  dplyr::mutate(lag = factor(lag, levels = 0:6)) |>
   dplyr::mutate(draw = dplyr::if_else(resp == "Count", exp(draw), draw)) |>
   #dplyr::mutate(.variable = exp(.variable)) |>
   dplyr::group_by(species, resp, lag, .variable) |>
@@ -1729,7 +1780,8 @@ ggplot(fish_curves |>
         "#C7A54A",
         "#726950",
         "#3E4047",
-        "#333027"
+        "#333027",
+        "grey"
       )
     ),
     name = "Lag",
@@ -1741,7 +1793,8 @@ ggplot(fish_curves |>
         "#C7A54A",
         "#726950",
         "#3E4047",
-        "#333027"
+        "#333027",
+        "grey"
       )
     ),
     drop = FALSE,
@@ -1782,7 +1835,8 @@ ggplot(fish_curves |>
         "#C7A54A",
         "#726950",
         "#3E4047",
-        "#333027"
+        "#333027",
+        "grey"
       )
     ),
     drop = FALSE,
@@ -1794,7 +1848,8 @@ ggplot(fish_curves |>
         "#C7A54A",
         "#726950",
         "#3E4047",
-        "#333027"
+        "#333027",
+        "grey"
       )
     ),
     drop = FALSE,
@@ -1926,7 +1981,7 @@ storm_curves <- lapply(storm_info,`[[`,"marg_curves") |>
       "Mass (g)",
       "Breeding\nsuccess (%)",
       "Survival\nrate (%)",
-      "Log population size\n(breeding pairs)"
+      "Log population\nsize (breeding\npairs)"
     )
   )) |>
   dplyr::mutate(species = factor(
@@ -1934,7 +1989,7 @@ storm_curves <- lapply(storm_info,`[[`,"marg_curves") |>
     levels = c("AtPu", "BlKi"),
     labels = c("Fratercula arctica", "Rissa tridactyla")
   )) |>
-  dplyr::mutate(lag = factor(lag, levels = 0:5)) |>
+  dplyr::mutate(lag = factor(lag, levels = 0:6)) |>
   dplyr::mutate(draw = dplyr::if_else(resp == "Count", exp(draw), draw)) |>
   dplyr::group_by(species, resp, lag, .variable) |>
   ggdist::median_qi(.exclude = c("drawid", "mc_sim", "pred_mean", "pred_sd")) |>
@@ -1974,7 +2029,8 @@ ggplot(storm_curves |>
         "#C7A54A",
         "#726950",
         "#3E4047",
-        "#333027"
+        "#333027",
+        "grey"
       )
     ),
     name = "Lag",
@@ -1986,7 +2042,8 @@ ggplot(storm_curves |>
         "#C7A54A",
         "#726950",
         "#3E4047",
-        "#333027"
+        "#333027",
+        "grey"
       )
     ),
     drop = FALSE,
@@ -2026,7 +2083,8 @@ ggplot(storm_curves |>
         "#C7A54A",
         "#726950",
         "#3E4047",
-        "#333027"
+        "#333027",
+        "grey"
       )
     ),
     drop = FALSE,
@@ -2038,7 +2096,8 @@ ggplot(storm_curves |>
         "#C7A54A",
         "#726950",
         "#3E4047",
-        "#333027"
+        "#333027",
+        "grey"
       )
     ),
     drop = FALSE,
@@ -2070,16 +2129,19 @@ ggplot(storm_curves |>
 
 ```{r tableS1, echo=FALSE}
 abun_sample_size <- abundances |>
+  tidyr::drop_na(tot_count) |>
   dplyr::reframe(sample_size = dplyr::n(),
                  year_range = paste(min(year),max(year),sep = "-"),.by = c(species, colony)) |>
   dplyr::mutate(measurement = "Population counts")
 
 bs_sample_size <- breeding_success |>
-  dplyr::reframe(sample_size = dplyr::n(),
+  tidyr::drop_na(bs) |>
+  dplyr::reframe(sample_size = length(unique(year)),
                  year_range = paste(min(year),max(year),sep = "-"),.by = c(species, colony)) |>
   dplyr::mutate(measurement = "Breeding success")
 
 morph_sample_size <- morphology |>
+  tidyr::drop_na(weight) |>
   dplyr::reframe(sample_size = dplyr::n(),
                  year_range = paste(min(year),max(year),sep = "-"),.by = c(species, colony)) |>
   dplyr::mutate(measurement = "Morphometrics")
@@ -2094,7 +2156,14 @@ behav_sample_size <- behaviour_prop |>
                  year_range = paste(min(year),max(year),sep = "-"),.by = c(species, colony)) |>
   dplyr::mutate(measurement = "Behaviour")
 
-sample_sizes <- dplyr::bind_rows(abun_sample_size,bs_sample_size,morph_sample_size,surv_sample_size,behav_sample_size)
+sample_sizes <- dplyr::bind_rows(abun_sample_size,bs_sample_size,morph_sample_size,surv_sample_size,behav_sample_size) |>
+  dplyr::mutate(sample_size = dplyr::case_when(
+    measurement == "Population counts" ~ paste(sample_size,"yrs"),
+    measurement == "Breeding success" ~ paste(sample_size,"yrs"),
+    measurement == "Morphometrics" ~ paste(sample_size,"records"),
+    measurement == "Survival" ~ paste(sample_size,"inds"),
+    measurement == "Behaviour" ~ paste(sample_size,"records")
+  ))
 
 tableS1 <- subset(abundances, select = c("species", 'colony')) |>
   dplyr::distinct() |>
@@ -2120,11 +2189,11 @@ tableS1 <- subset(abundances, select = c("species", 'colony')) |>
  dplyr::mutate(units = dplyr::case_when(
     measurement == "Population counts" ~ "Number of pairs",
     measurement == "Breeding success" & species == "AtPu" & colony %in% c("Runde", "Rost") ~ "Number chicks fledged per egg hatched",
-    measurement == "Breeding success" & species == "AtPu" & colony %in% c("Anda") ~ "Number of chicks at 20 days/nest",
-    measurement == "Breeding success" & colony %in% c("Hjelmsoya") ~ "Number large chicks/egg laid",
-    measurement == "Breeding success" & species == "AtPu" & colony %in% c("Hornoya") ~ "Number medium chicks/egg laid",
-     measurement == "Breeding success" & species == "BlKi" & colony %in% c("Runde", "Sklinna", "Rost", "Anda", "Hornoya", "Bjornoya") ~ "Number large chicks/nest",
-    measurement == "Breeding success" & species == "BlKi" & colony %in% c("Isfjorden") ~ "Number chicks > 15 days/nest",
+    measurement == "Breeding success" & species == "AtPu" & colony %in% c("Anda") ~ "Number of chicks at 20 days divided by nests",
+    measurement == "Breeding success" & colony %in% c("Hjelmsoya") ~ "Number large chicks divided by eggs laid",
+    measurement == "Breeding success" & species == "AtPu" & colony %in% c("Hornoya") ~ "Number medium chicks divided by eggs laid",
+     measurement == "Breeding success" & species == "BlKi" & colony %in% c("Runde", "Sklinna", "Rost", "Anda", "Hornoya", "Bjornoya") ~ "Number large chicks divided by nests",
+    measurement == "Breeding success" & species == "BlKi" & colony %in% c("Isfjorden") ~ "Number chicks > 15 days divided by nests",
     measurement == "Morphometrics" ~ "Mass (g) & skull length (mm)",
     measurement == "Survival" ~ "Binary observed-unobserved",
     measurement == "Behaviour" ~ "Light intensity (lux) & conductivity (proportion of time underwater)")) |>
@@ -2147,16 +2216,13 @@ tableS1 <- subset(abundances, select = c("species", 'colony')) |>
 flextable::flextable(tableS1) |>
   flextable::fontsize(size = 9, part = "header") |>
   flextable::fontsize(size = 8, part = "body") |>
-  #flextable::theme_box() |> 
   flextable::align(align = "center", part = "all") |>
   flextable::valign(valign = "center", part = "header") |> 
   flextable::set_caption(caption = "Seabird population measurements and their units.") |>
   flextable::italic(j = "Species") |>
   flextable::hline(i = ~ Species != dplyr::lead(Species), j = c(1:7)) |>
   flextable::hline(i = ~ Colony != dplyr::lead(Colony), j = c(2:7)) |>
-  #flextable::merge_v(j = c("Species", "Colony")) |>
   flextable::set_table_properties( layout = "autofit")
-
 ```
 
 \elandscape
@@ -2190,7 +2256,7 @@ sst_coefs <- lapply(sst_info, `[[`, 'marginal_effect') |>
     by = c("species", "resp", "lag"),
     relationship = "many-to-many"
   ) |>
-  dplyr::mutate(lag = factor(lag, levels = 0:5)) |>
+  dplyr::mutate(lag = factor(lag, levels = 0:6)) |>
   dplyr::mutate(resp = factor(
     resp,
     levels = c(
@@ -2205,7 +2271,7 @@ sst_coefs <- lapply(sst_info, `[[`, 'marginal_effect') |>
       "Mass (g)",
       "Breeding success (%)",
       "Survival rate (%)",
-      "Count (%)"
+      "Population size (%)"
     )
   )) |>
   dplyr::mutate(species = factor(
@@ -2217,7 +2283,7 @@ sst_coefs <- lapply(sst_info, `[[`, 'marginal_effect') |>
   dplyr::mutate(driver = "SST") |>
   dplyr::mutate(dplyr::across(c(draw,.lower,.upper,weight), ~ round(.x,digits = 2))) |>
   dplyr::select(species,lag,resp,driver,draw,.lower,.upper,hypothesis,weight) |>
-  setNames(c("Species", "Lag", "Response","Driver","Median","Lower CI", "Upper CI", "Pr(x>SESOI)", "Weight"))
+  setNames(c("Species", "Lag", "Response","Driver","Median","Lower CI", "Upper CI", "Pr(x>ROPE)", "Weight"))
 
 flextable::flextable(sst_coefs) |>
 flextable::set_table_properties(layout = "autofit") |>
@@ -2227,7 +2293,7 @@ flextable::set_table_properties(layout = "autofit") |>
   flextable::italic(j = 1, italic = TRUE, part = "body") |>
   #flextable::theme_box() |> 
   flextable::align(align = "center", part = "all") |>
-  flextable::set_caption(caption =  "Causal estimates for a 1 magnitude increase in mean sea surface temperature. CI indicate 95% credible intervals, while Pr(x>SESOI) is the probability the estimate is larger than 1% (the Smallest Effect Size of Interest).") |>
+  flextable::set_caption(caption =  "Causal estimates for a 1 magnitude increase in mean sea surface temperature. CI indicate 95% credible intervals, while Pr(x>ROPE) is the probability the estimate is larger than 1% (outside the Region Of Practical Equivalence).") |>
    flextable::width(j = c(1,3), width = 3, unit = "cm") |>
   flextable::width(j = c(4), width = 3.5, unit = "cm") |>
   flextable::width(j = c(6,7), width = 2, unit = "cm") |>
@@ -2265,7 +2331,7 @@ fish_coefs <- lapply(fish_info, `[[`, 'marginal_effect') |>
     by = c("species", "resp", "lag"),
     relationship = "many-to-many"
   ) |>
-  dplyr::mutate(lag = factor(lag, levels = 0:5)) |>
+  dplyr::mutate(lag = factor(lag, levels = 0:6)) |>
   dplyr::mutate(resp = factor(
     resp,
     levels = c(
@@ -2280,7 +2346,7 @@ fish_coefs <- lapply(fish_info, `[[`, 'marginal_effect') |>
       "Mass (g)",
       "Breeding success (%)",
       "Survival rate (%)",
-      "Count (%)"
+      "Population size (%)"
     )
   )) |>
   dplyr::mutate(species = factor(
@@ -2302,7 +2368,7 @@ flextable::flextable(fish_coefs) |>
   flextable::italic(j = 1, italic = TRUE, part = "body") |>
   #flextable::theme_box() |> 
   flextable::align(align = "center", part = "all") |>
-  flextable::set_caption(caption =  "Causal estimates for a 1 magnitude increase in fishing pressure. CI indicate 95% credible intervals, while Pr(x>SESOI) is the probability the estimate is larger than 1% (the Smallest Effect Size of Interest).") |>
+  flextable::set_caption(caption =  "Causal estimates for a 1 magnitude increase in fishing pressure. CI indicate 95% credible intervals, while Pr(x>ROPE) is the probability the estimate is larger than 1% (outside the Region Of Practical Equivalence)") |>
    flextable::width(j = c(1,3), width = 3, unit = "cm") |>
   flextable::width(j = c(4), width = 3.5, unit = "cm") |>
   flextable::width(j = c(6,7), width = 2, unit = "cm") |>
@@ -2342,7 +2408,7 @@ storm_coefs <- lapply(storm_info, `[[`, 'marginal_effect') |>
     by = c("species", "resp", "lag"),
     relationship = "many-to-many"
   ) |>
-  dplyr::mutate(lag = factor(lag, levels = 0:5)) |>
+  dplyr::mutate(lag = factor(lag, levels = 0:6)) |>
   dplyr::mutate(resp = factor(
     resp,
     levels = c(
@@ -2357,7 +2423,7 @@ storm_coefs <- lapply(storm_info, `[[`, 'marginal_effect') |>
       "Mass (g)",
       "Breeding success (%)",
       "Survival rate (%)",
-      "Count (%)"
+      "Population size (%)"
     )
   )) |>
   dplyr::mutate(species = factor(
@@ -2379,7 +2445,7 @@ flextable::set_table_properties(layout = "autofit") |>
   flextable::italic(j = 1, italic = TRUE, part = "body") |>
   #flextable::theme_box() |> 
   flextable::align(align = "center", part = "all") |>
-  flextable::set_caption(caption =  "Causal estimates for a 1 day increase in winter storm duration. CI indicate 95% credible intervals, while Pr(x>SESOI) is the probability the estimate is larger than 1% (the Smallest Effect Size of Interest).") |>
+  flextable::set_caption(caption =  "Causal estimates for a 1 day increase in winter storm duration. CI indicate 95% credible intervals, while Pr(x>ROPE) is the probability the estimate is larger than 1% (outside the Region Of Practical Equivalence).") |>
    flextable::width(j = c(1,3), width = 3, unit = "cm") |>
   flextable::width(j = c(4), width = 3.5, unit = "cm") |>
   flextable::width(j = c(6,7), width = 2, unit = "cm") |>

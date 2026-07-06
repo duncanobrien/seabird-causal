@@ -1,9 +1,23 @@
 ##########################################################################################
 #### Preamble ####
 ##########################################################################################
+
 library(dplyr)
 library(terra)
 load("Data/Fishery/fdir_areas.rda")
+
+my_wkt = 'PROJCS["Lambert_Azimuthal_Equal_Area",
+ GEOGCS["GCS_WGS_1984",
+  DATUM["D_WGS_1984",
+   SPHEROID["WGS_1984",6378137.0,298.257223563]],
+  PRIMEM["Greenwich",0.0],
+  UNIT["Degree",0.0174532925199433]],
+ PROJECTION["Lambert_Azimuthal_Equal_Area"],
+ PARAMETER["False_Easting",0.0],
+ PARAMETER["False_Northing",0.0],
+ PARAMETER["Central_Meridian",22.0],
+ PARAMETER["Latitude_Of_Origin",70.0],
+ UNIT["Meter",1.0]]'
 
 main_areas <- terra::vect(fdir_main_areas) #convert sf polygons to terra SpatVector
 sub_areas <- terra::vect(fdir_sub_areas)
@@ -105,7 +119,7 @@ colony_fishing_int <- read.csv("Data/Behaviour/OutputDat_Kernel.csv") |>
     p <- cbind(id = as.numeric(factor(.x$group)),
                x = .x$long,
                y = .x$lat) #convert lat-long to polygon
-    pp <- terra::vect(p, "polygons", crs = "+proj=longlat +datum=WGS84") #create polygon from kernel coordinates and project into longlat coordinates
+    pp <- terra::vect(p, "polygons", crs = my_wkt) #create polygon from kernel coordinates and project into longlat coordinates
     pol <- terra::project(pp, terra::crs(sub_areas))
 
     if(.y$season == "breeding"){ #intersect breeding season kernels with fishery location, and nonbreeding kernels with main fishery area as wider error

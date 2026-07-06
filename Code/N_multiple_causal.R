@@ -87,8 +87,11 @@ dag_data <- pbmcapply::pbmclapply(seq_along(timeline_data), function(timeline) {
         names = c("species", "colony"),
         cols_remove = FALSE
       ) |>
-      dplyr::left_join(sst_yr, by = c("species", "colony", "year")) |>
-      dplyr::left_join(precip_yr, by = c("species", "colony", "year", "season")) |>
+      dplyr::right_join(sst_yr |>
+                          dplyr::mutate(pop_id = paste(species,colony)) |>
+                          subset(pop_id == names(timeline_data)[timeline]),
+                        by = c("species", "colony", "pop_id", "year")) |> #full join of environmenntal so we don't lose response data due to lagging process
+      dplyr::left_join(precip_yr, by = c("species", "colony", "year")) |>
       dplyr::left_join(airtemp_yr, by = c("species", "colony", "year")) |>
       dplyr::left_join(storm_yr, by = c("species", "colony", "year")) |>
       dplyr::left_join(wind_yr, by = c("species", "colony", "year")) |>
@@ -98,9 +101,11 @@ dag_data <- pbmcapply::pbmclapply(seq_along(timeline_data), function(timeline) {
       dplyr::mutate(breeding_success = ifelse(species %in% "BlKi", breeding_success /
                                                 2, breeding_success)) |>
       dplyr::group_by(species, colony) |>
-      tidyr::fill(nsites, .direction = "down") |>
+      dplyr::arrange(year,.by_group = TRUE) |>
+      tidyr::fill(nsites, .direction = "updown") |>
       dplyr::ungroup() |>
       dplyr::mutate(mc_sim = x)
+
   }) |>
     do.call("rbind", args = _) |>
     dplyr::group_by(pop_id, mc_sim) |>
@@ -108,37 +113,37 @@ dag_data <- pbmcapply::pbmclapply(seq_along(timeline_data), function(timeline) {
     dplyr::ungroup() |>
     dplyr::mutate(
       dplyr::across(
-        c(behaviour:abundance, mean_sst:std_catch),
+        c(behaviour:abundance, mean_sst_br:std_catch),
         ~ dplyr::lag(.x, n = 1),
         .names = "{.col}_lag1"
       ),
       dplyr::across(
-        c(behaviour:abundance, mean_sst:std_catch),
+        c(behaviour:abundance, mean_sst_br:std_catch),
         ~ dplyr::lag(.x, n = 2),
         .names = "{.col}_lag2"
       ),
       dplyr::across(
-        c(behaviour:abundance, mean_sst:std_catch),
+        c(behaviour:abundance, mean_sst_br:std_catch),
         ~ dplyr::lag(.x, n = 3),
         .names = "{.col}_lag3"
       ),
       dplyr::across(
-        c(behaviour:abundance, mean_sst:std_catch),
+        c(behaviour:abundance, mean_sst_br:std_catch),
         ~ dplyr::lag(.x, n = 4),
         .names = "{.col}_lag4"
       ),
       dplyr::across(
-        c(behaviour:abundance, mean_sst:std_catch),
+        c(behaviour:abundance, mean_sst_br:std_catch),
         ~ dplyr::lag(.x, n = 5),
         .names = "{.col}_lag5"
       ),
       dplyr::across(
-        c(behaviour:abundance, mean_sst:std_catch),
+        c(behaviour:abundance, mean_sst_br:std_catch),
         ~ dplyr::lag(.x, n = 6),
         .names = "{.col}_lag6"
       ),
       dplyr::across(
-        c(behaviour:abundance, mean_sst:std_catch),
+        c(behaviour:abundance, mean_sst_br:std_catch),
         ~ dplyr::lag(.x, n = 7),
         .names = "{.col}_lag7"
       ),
@@ -149,6 +154,79 @@ dag_data <- pbmcapply::pbmclapply(seq_along(timeline_data), function(timeline) {
   dplyr::mutate(pop_id_year = factor(paste(pop_id, year, sep = "_")),
                 pop_mc_sim = factor(paste(pop_id, mc_sim, sep = "_"))) |>
   subset(mc_sim %in% 1:1000)
+
+# dag_data <- pbmcapply::pbmclapply(seq_along(timeline_data), function(timeline) {
+#   lapply(seq_along(timeline_data[[timeline]]), function(x) {
+#     timeline_data[[timeline]][[x]] |>
+#       dplyr::mutate(pop_id = names(timeline_data)[timeline]) |>
+#       tidyr::separate_wider_delim(
+#         pop_id,
+#         delim = " ",
+#         names = c("species", "colony"),
+#         cols_remove = FALSE
+#       ) |>
+#       dplyr::left_join(sst_yr, by = c("species", "colony", "year")) |>
+#       dplyr::left_join(precip_yr, by = c("species", "colony", "year")) |>
+#       dplyr::left_join(airtemp_yr, by = c("species", "colony", "year")) |>
+#       dplyr::left_join(storm_yr, by = c("species", "colony", "year")) |>
+#       dplyr::left_join(wind_yr, by = c("species", "colony", "year")) |>
+#       dplyr::left_join(fish_catch, by = c("species", "colony", "year", "season")) |>
+#       dplyr::left_join(abundances |>
+#                          dplyr::select(-tot_count), by = c("species", "colony", "year")) |> #merge explanatory variables and abundances (to extract sampling effort)
+#       dplyr::mutate(breeding_success = ifelse(species %in% "BlKi", breeding_success /
+#                                                 2, breeding_success)) |>
+#       dplyr::group_by(species, colony) |>
+#       tidyr::fill(nsites, .direction = "down") |>
+#       dplyr::ungroup() |>
+#       dplyr::mutate(mc_sim = x)
+#   }) |>
+#     do.call("rbind", args = _) |>
+#     dplyr::group_by(pop_id, mc_sim) |>
+#     dplyr::arrange(year, .by_group = TRUE) |>
+#     dplyr::ungroup() |>
+#     dplyr::mutate(
+#       dplyr::across(
+#         c(behaviour:abundance, mean_sst_br:std_catch),
+#         ~ dplyr::lag(.x, n = 1),
+#         .names = "{.col}_lag1"
+#       ),
+#       dplyr::across(
+#         c(behaviour:abundance, mean_sst_br:std_catch),
+#         ~ dplyr::lag(.x, n = 2),
+#         .names = "{.col}_lag2"
+#       ),
+#       dplyr::across(
+#         c(behaviour:abundance, mean_sst_br:std_catch),
+#         ~ dplyr::lag(.x, n = 3),
+#         .names = "{.col}_lag3"
+#       ),
+#       dplyr::across(
+#         c(behaviour:abundance, mean_sst_br:std_catch),
+#         ~ dplyr::lag(.x, n = 4),
+#         .names = "{.col}_lag4"
+#       ),
+#       dplyr::across(
+#         c(behaviour:abundance, mean_sst_br:std_catch),
+#         ~ dplyr::lag(.x, n = 5),
+#         .names = "{.col}_lag5"
+#       ),
+#       dplyr::across(
+#         c(behaviour:abundance, mean_sst_br:std_catch),
+#         ~ dplyr::lag(.x, n = 6),
+#         .names = "{.col}_lag6"
+#       ),
+#       dplyr::across(
+#         c(behaviour:abundance, mean_sst_br:std_catch),
+#         ~ dplyr::lag(.x, n = 7),
+#         .names = "{.col}_lag7"
+#       ),
+#       .by = c(pop_id, mc_sim)
+#     )
+# }, mc.cores = 3) |>
+#   do.call("rbind", args = _) |>
+#   dplyr::mutate(pop_id_year = factor(paste(pop_id, year, sep = "_")),
+#                 pop_mc_sim = factor(paste(pop_id, mc_sim, sep = "_"))) |>
+#   subset(mc_sim %in% 1:1000)
 
 ##########################################################################################
 #### SST influence abundance ####
@@ -589,8 +667,6 @@ abun_storm_atpu <- lapply(0:6, function(l){
                   paste0("tot_duration_lag", 1:6),
                   mean_sst_nbr,
                   paste0("mean_sst_nbr_lag", 1:6),
-                  mean_airtemp_nbr,
-                  paste0("mean_airtemp_nbr_lag", 1:6),
                   pop_id,
                   pop_id_year,
                   mc_sim,
@@ -604,10 +680,10 @@ abun_storm_atpu <- lapply(0:6, function(l){
     bform <- as.formula(paste0("abundance ~ pop_id + tot_duration + mean_sst_nbr  + offset(log(nsites))"))
 
     pred_mean <- mod_data |>
-      dplyr::reframe(dplyr::across(c(tot_duration, mean_sst_nbr, mean_airtemp_nbr), ~mean(.x, na.rm = TRUE)))
+      dplyr::reframe(dplyr::across(c(tot_duration, mean_sst_nbr), ~mean(.x, na.rm = TRUE)))
 
     pred_sd <- mod_data |>
-      dplyr::reframe(dplyr::across(c(tot_duration, mean_sst_nbr, mean_airtemp_nbr), ~sd(.x, na.rm = TRUE)))
+      dplyr::reframe(dplyr::across(c(tot_duration, mean_sst_nbr), ~sd(.x, na.rm = TRUE)))
 
   } else{
     bform <- as.formula(paste0(
@@ -615,16 +691,14 @@ abun_storm_atpu <- lapply(0:6, function(l){
       l
       ,"+ mean_sst_nbr_lag",
       l
-      # ,"+ mean_airtemp_nbr_lag",
-      # l
       ," + offset(log(nsites))"
     ))
 
     pred_mean <- mod_data |>
-      dplyr::reframe(dplyr::across(paste0(c("tot_duration", "mean_sst_nbr", "mean_airtemp_nbr"),"_lag",l), ~mean(.x, na.rm = TRUE)))
+      dplyr::reframe(dplyr::across(paste0(c("tot_duration", "mean_sst_nbr"),"_lag",l), ~mean(.x, na.rm = TRUE)))
 
     pred_sd <- mod_data |>
-      dplyr::reframe(dplyr::across(paste0(c("tot_duration", "mean_sst_nbr", "mean_airtemp_nbr"),"_lag",l), ~sd(.x, na.rm = TRUE)))
+      dplyr::reframe(dplyr::across(paste0(c("tot_duration", "mean_sst_nbr"),"_lag",l), ~sd(.x, na.rm = TRUE)))
 
   }
 
@@ -632,8 +706,6 @@ abun_storm_atpu <- lapply(0:6, function(l){
     dplyr::mutate(dplyr::across(dplyr::starts_with("tot_duration"),  ~
                                   c(scale(.x,center = TRUE, scale = TRUE)))) |>
     dplyr::mutate(dplyr::across(dplyr::starts_with("mean_sst_nbr"),  ~
-                                  c(scale(.x,center = TRUE, scale = TRUE)))) |>
-    dplyr::mutate(dplyr::across(dplyr::starts_with("mean_airtemp_nbr"),  ~
                                   c(scale(.x,center = TRUE, scale = TRUE))))
 
   pb <- txtProgressBar(min = 0, max = max(mod_data$mc_sim), style = 3)
@@ -739,8 +811,6 @@ abun_storm_blki <- lapply(0:4,function(l){
                   paste0("tot_duration_lag", 1:4),
                   mean_sst_nbr,
                   paste0("mean_sst_nbr_lag", 1:4),
-                  mean_airtemp_nbr,
-                  paste0("mean_airtemp_nbr_lag", 1:4),
                   pop_id,
                   pop_id_year,
                   mc_sim,
@@ -754,10 +824,10 @@ abun_storm_blki <- lapply(0:4,function(l){
     bform <- as.formula(paste0("abundance ~ pop_id + tot_duration + mean_sst_nbr  + offset(log(nsites))"))
 
     pred_mean <- mod_data |>
-      dplyr::reframe(dplyr::across(c(tot_duration, mean_sst_nbr, mean_airtemp_nbr), ~mean(.x, na.rm = TRUE)))
+      dplyr::reframe(dplyr::across(c(tot_duration, mean_sst_nbr), ~mean(.x, na.rm = TRUE)))
 
     pred_sd <- mod_data |>
-      dplyr::reframe(dplyr::across(c(tot_duration, mean_sst_nbr, mean_airtemp_nbr), ~sd(.x, na.rm = TRUE)))
+      dplyr::reframe(dplyr::across(c(tot_duration, mean_sst_nbr), ~sd(.x, na.rm = TRUE)))
 
   } else{
     bform <- as.formula(paste0(
@@ -769,10 +839,10 @@ abun_storm_blki <- lapply(0:4,function(l){
     ))
 
     pred_mean <- mod_data |>
-      dplyr::reframe(dplyr::across(paste0(c("tot_duration", "mean_sst_nbr", "mean_airtemp_nbr"),"_lag",l), ~mean(.x, na.rm = TRUE)))
+      dplyr::reframe(dplyr::across(paste0(c("tot_duration", "mean_sst_nbr"),"_lag",l), ~mean(.x, na.rm = TRUE)))
 
     pred_sd <- mod_data |>
-      dplyr::reframe(dplyr::across(paste0(c("tot_duration", "mean_sst_nbr", "mean_airtemp_nbr"),"_lag",l), ~sd(.x, na.rm = TRUE)))
+      dplyr::reframe(dplyr::across(paste0(c("tot_duration", "mean_sst_nbr"),"_lag",l), ~sd(.x, na.rm = TRUE)))
 
   }
 
@@ -780,8 +850,6 @@ abun_storm_blki <- lapply(0:4,function(l){
     dplyr::mutate(dplyr::across(dplyr::starts_with("tot_duration"),  ~
                                   c(scale(.x,center = TRUE, scale = TRUE)))) |>
     dplyr::mutate(dplyr::across(dplyr::starts_with("mean_sst_nbr"),  ~
-                                  c(scale(.x,center = TRUE, scale = TRUE)))) |>
-    dplyr::mutate(dplyr::across(dplyr::starts_with("mean_airtemp_nbr"),  ~
                                   c(scale(.x,center = TRUE, scale = TRUE))))
 
   pb <- txtProgressBar(min = 0, max = max(mod_data$mc_sim), style = 3)
@@ -1448,7 +1516,6 @@ surv_storm_atpu <- lapply(1:7, function(l){
                   survival,
                   paste0("tot_duration_lag", 1:7),
                   paste0("mean_sst_nbr_lag", 1:7),
-                  paste0("mean_airtemp_nbr_lag", 1:7),
                   pop_id,
                   pop_id_year,
                   mc_sim,
@@ -1465,17 +1532,15 @@ surv_storm_atpu <- lapply(1:7, function(l){
   ))
 
   pred_mean <- mod_data |>
-    dplyr::reframe(dplyr::across(paste0(c("tot_duration", "mean_sst_nbr", "mean_airtemp_nbr"),"_lag",l), ~mean(.x, na.rm = TRUE)))
+    dplyr::reframe(dplyr::across(paste0(c("tot_duration", "mean_sst_nbr"),"_lag",l), ~mean(.x, na.rm = TRUE)))
 
   pred_sd <- mod_data |>
-    dplyr::reframe(dplyr::across(paste0(c("tot_duration", "mean_sst_nbr", "mean_airtemp_nbr"),"_lag",l), ~sd(.x, na.rm = TRUE)))
+    dplyr::reframe(dplyr::across(paste0(c("tot_duration", "mean_sst_nbr"),"_lag",l), ~sd(.x, na.rm = TRUE)))
 
   mod_data <- mod_data |>
     dplyr::mutate(dplyr::across(dplyr::starts_with("tot_duration"),  ~
                                   c(scale(.x,center = TRUE, scale = TRUE)))) |>
     dplyr::mutate(dplyr::across(dplyr::starts_with("mean_sst_nbr"),  ~
-                                  c(scale(.x,center = TRUE, scale = TRUE)))) |>
-    dplyr::mutate(dplyr::across(dplyr::starts_with("mean_airtemp_nbr"),  ~
                                   c(scale(.x,center = TRUE, scale = TRUE))))
 
   pb <- txtProgressBar(min = 0, max = max(mod_data$mc_sim), style = 3)
