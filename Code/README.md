@@ -4,15 +4,15 @@
 
 1.  [*A_kernels_extract.R*](A_kernels_extract.R) - from light logger data, estimate the position of birds during the breeding and non-breeding seasons. Using these positions, 'core areas' are estimated for each population (the 50th percentile contours) which are taken forward to estimate stressor values.
 
-2.  [*B_sst_extract.R*](B_sst_extract.R) - using CMIP6 data, extracts mean and variation in temperature for a given 'core area' polygon over the date range of bird data.
+2.  [*B_download_environmentals.R*](B_download_environmentals.R) - download air temperature, precipitation and wind speed data from ERA5 (https://doi.org/10.24381/cds.4991cf48).
 
-3.  [*C_airtemp_extract.R*](C_airtemp_extract.R) - using CMIP6 data, extracts mean air temperature at the colony coordinates over the date range of bird data.
+3.  [*C_sst_extract.R*](C_sst_extract.R) - using OISST data (https://downloads.psl.noaa.gov/Datasets/noaa.oisst.v2.highres/), extracts mean and variation in sea surface temperature for a given 'core area' polygon over the date range of bird data.
 
-4.  [*D_chl_extract.R*](D_chl_extract.R) - using Copernicus data, extracts mean chlorophyll-a concentration for a given 'core area' polygon over the date range of bird data.
+4.  [*D_airtemp_extract.R*](D_airtemp_extract.R) - using ERA5 data, extracts mean air temperature at the colony coordinates over the date range of bird data.
 
-5.  [*E_precipitation_extract.R*](E_precipitation_extract.R) - using CMIP6 data, extracts total precipitation at the colony coordinates over the date range of bird data.
+5.  [*E_precipitation_extract.R*](E_precipitation_extract.R) - using ERA5 data, extracts total precipitation at the colony coordinates over the date range of bird data.
 
-6.  [*F_wind_speed_extract.R*](F_wind_speed_extract.R) - using CMIP6 data, extracts mean wind speed for a given 'core area' polygon over the date range of bird data.
+6.  [*F_wind_speed_extract.R*](F_wind_speed_extract.R) - using ERA5 data, extracts mean wind speed for a given 'core area' polygon over the date range of bird data.
 
 7.  [*G_match_fisheries.R*](G_match_fisheries.R) - from colony kernels and Norwegian fishery zones, intersect polygons and extract catches from the same geographical areas as colony foraging areas.
 
