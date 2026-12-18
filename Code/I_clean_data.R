@@ -67,9 +67,9 @@ abundance_rost <- readxl::read_excel("Data/Abundances/Krykkje overvåkingsdata 
   dplyr::mutate(dplyr::across(dplyr::everything(), ~as.numeric(.x)))|>
   dplyr::rowwise() |>
   dplyr::mutate(vedoy = sum(k_i, k_ii, k_iii, k_iv, k_v, k_xii, na.rm = TRUE),
-                n_vedoy = length(!is.na(c(k_i, k_ii, k_iii, k_iv, k_v, k_xii))),
+                n_vedoy = sum(!is.na(c(k_i, k_ii, k_iii, k_iv, k_v, k_xii))),
                 harbour = sum(k_viii, k_viii_2, skrent_a, skrent_b, k_ix, k_x, greger, tyvsoy, na.rm = TRUE),
-                n_harbour = length(!is.na(c(k_viii, k_viii_2, skrent_a, skrent_b, k_ix, k_x, greger, tyvsoy)))) |>
+                n_harbour = sum(!is.na(c(k_viii, k_viii_2, skrent_a, skrent_b, k_ix, k_x, greger, tyvsoy)))) |>
   dplyr::mutate(total = sum(vedoy,harbour),
                 n_total = sum(n_vedoy,n_harbour)) |>
   dplyr::mutate(ref_sample = 17296/408) |> #true abundance divided by sampled abundance on Vedoy
